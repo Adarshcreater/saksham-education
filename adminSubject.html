@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+            padding: 30px;
+        }
+
+        /* Page Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .header-text h1 {
+            font-size: 32px;
+            font-weight: bold;
+            color: #000;
+            margin-bottom: 5px;
+        }
+
+        .header-text p {
+            font-size: 15px;
+            color: #6b7280;
+        }
+
+        .add-class-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: #5b4cdb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .add-class-btn:hover {
+            background: #4a3bc0;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(91, 76, 219, 0.4);
+        }
+
+        /* Stats Cards */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .stat-icon.blue { background: #dbeafe; }
+        .stat-icon.green { background: #d1fae5; }
+        .stat-icon.yellow { background: #fef3c7; }
+        .stat-icon.purple { background: #e9d5ff; }
+
+        .stat-info h3 {
+            font-size: 13px;
+            color: #6b7280;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .stat-info .number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #000;
+        }
+
+        /* Day Filter Tabs */
+        .day-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .day-tab {
+            padding: 10px 20px;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #6b7280;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .day-tab:hover {
+            border-color: #5b4cdb;
+            color: #5b4cdb;
+        }
+
+        .day-tab.active {
+            background: #5b4cdb;
+            color: white;
+            border-color: #5b4cdb;
+        }
+
+        /* Section Title */
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #000;
+            margin-bottom: 25px;
+        }
+
+        /* Timetable */
+        .timetable-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-bottom: 50px;
+        }
+
+        .timetable {
+            width: 100%;
+        }
+
+        .timetable-header {
+            display: grid;
+            grid-template-columns: 100px repeat(5, 1fr);
+            background: #f9fafb;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .timetable-header div {
+            padding: 18px 20px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .timetable-row {
+            display: grid;
+            grid-template-columns: 100px repeat(5, 1fr);
+            border-bottom: 1px solid #f3f4f6;
+            min-height: 80px;
+        }
+
+        .timetable-row:last-child {
+            border-bottom: none;
+        }
+
+        .time-cell {
+            padding: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #1f2937;
+            border-right: 1px solid #f3f4f6;
+        }
+
+        .class-cell {
+            padding: 15px;
+            position: relative;
+        }
+
+        .class-card {
+            background: #dbeafe;
+            border-left: 3px solid #3b82f6;
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .class-card:hover {
+            background: #bfdbfe;
+            transform: translateX(3px);
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+        }
+
+        .class-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1e40af;
+            margin-bottom: 4px;
+        }
+
+        .class-teacher {
+            font-size: 12px;
+            color: #3b82f6;
+            margin-bottom: 4px;
+        }
+
+        .class-room {
+            font-size: 11px;
+            color: #60a5fa;
+        }
+
+        /* Class Details Table */
+        .details-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .details-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .details-table thead {
+            background: #f9fafb;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .details-table th {
+            padding: 18px 20px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .details-table tbody tr {
+            border-bottom: 1px solid #f3f4f6;
+            transition: all 0.2s;
+        }
+
+        .details-table tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        .details-table tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        .details-table td {
+            padding: 20px;
+            font-size: 14px;
+            color: #1f2937;
+        }
+
+        .class-info-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .class-name {
+            font-weight: 600;
+            color: #000;
+        }
+
+        .class-subject {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .students-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            background: #d1fae5;
+            color: #065f46;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background: #f3f4f6;
+            transform: scale(1.2);
+        }
+
+        .action-btn.edit {
+            color: #3b82f6;
+        }
+
+        .action-btn.delete {
+            color: #ef4444;
+        }
+
+        @media (max-width: 1024px) {
+            .stats-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .timetable-container {
+                overflow-x: auto;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            .timetable-header,
+            .timetable-row {
+                grid-template-columns: 80px repeat(5, 150px);
+            }
+        }
+
+       .modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-content {
+    background: white;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(50px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.modal-header {
+    padding: 25px 30px;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h2 {
+    font-size: 22px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin: 0;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    font-size: 28px;
+    color: #666;
+    cursor: pointer;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    transition: all 0.2s;
+}
+
+.close-btn:hover {
+    background: #f3f4f6;
+}
+
+.modal-body {
+    padding: 30px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 8px;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    transition: all 0.3s;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #5b4cdb;
+    box-shadow: 0 0 0 3px rgba(91, 76, 219, 0.1);
+}
+
+.modal-footer {
+    padding: 20px 30px;
+    border-top: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.modal-btn {
+    padding: 11px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.modal-btn.save {
+    background: #5b4cdb;
+    color: white;
+}
+
+.modal-btn.save:hover {
+    background: #4a3bc0;
+}
+
+.modal-btn.cancel {
+    background: white;
+    color: #666;
+    border: 1px solid #e5e7eb;
+}
+
+.modal-btn.cancel:hover {
+    background: #f9fafb;
+} 
+    </style>
+</head>
+<body>
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="header-text">
+            <h1>Class Management</h1>
+            <p>Manage class schedules and timetables</p>
+        </div>
+        <button class="add-class-btn" onclick="openAddModal()">
+    <span>+</span>
+    <span>Add Class</span>
+</button>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-container">
+        <div class="stat-card">
+            <div class="stat-icon blue">📅</div>
+            <div class="stat-info">
+                <h3>Total Classes</h3>
+                <div class="number">5</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon green">⏰</div>
+            <div class="stat-info">
+                <h3>Today's Classes</h3>
+                <div class="number">8</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon yellow">👥</div>
+            <div class="stat-info">
+                <h3>Total Students</h3>
+                <div class="number">81</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon purple">📅</div>
+            <div class="stat-info">
+                <h3>Active Days</h3>
+                <div class="number">6</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Day Filter Tabs -->
+    <div class="day-tabs">
+        <button class="day-tab active" onclick="filterDay(this, 'all')">All</button>
+        <button class="day-tab" onclick="filterDay(this, 'monday')">Monday</button>
+        <button class="day-tab" onclick="filterDay(this, 'tuesday')">Tuesday</button>
+        <button class="day-tab" onclick="filterDay(this, 'wednesday')">Wednesday</button>
+        <button class="day-tab" onclick="filterDay(this, 'thursday')">Thursday</button>
+        <button class="day-tab" onclick="filterDay(this, 'friday')">Friday</button>
+        <button class="day-tab" onclick="filterDay(this, 'saturday')">Saturday</button>
+    </div>
+
+    <!-- Weekly Timetable -->
+    <h2 class="section-title">Weekly Timetable</h2>
+    <div class="timetable-container">
+        <div class="timetable">
+            <div class="timetable-header">
+                <div>TIME</div>
+                <div>MONDAY</div>
+                <div>TUESDAY</div>
+                <div>WEDNESDAY</div>
+                <div>THURSDAY</div>
+                <div>FRIDAY</div>
+            </div>
+
+            <div class="timetable-row">
+                <div class="time-cell">09:00</div>
+                <div class="class-cell">
+                    <div class="class-card" onclick="alert('View class details')">
+                        <div class="class-title">LKG - Basic Learning</div>
+                        <div class="class-teacher">Ms. Priya Sharma</div>
+                        <div class="class-room">Room A1</div>
+                    </div>
+                </div>
+                <div class="class-cell">
+                    <div class="class-card" onclick="alert('View class details')">
+                        <div class="class-title">1st - Mathematics</div>
+                        <div class="class-teacher">Dr. Anita Patel</div>
+                        <div class="class-room">Room B1</div>
+                    </div>
+                </div>
+                <div class="class-cell"></div>
+                <div class="class-cell"></div>
+                <div class="class-cell"></div>
+            </div>
+
+            <div class="timetable-row">
+                <div class="time-cell">10:00</div>
+                <div class="class-cell"></div>
+                <div class="class-cell"></div>
+                <div class="class-cell">
+                    <div class="class-card" onclick="alert('View class details')">
+                        <div class="class-title">3rd - Science</div>
+                        <div class="class-teacher">Prof. Amit Gupta</div>
+                        <div class="class-room">Room C1</div>
+                    </div>
+                </div>
+                <div class="class-cell"></div>
+                <div class="class-cell"></div>
+            </div>
+
+            <div class="timetable-row">
+                <div class="time-cell">11:00</div>
+                <div class="class-cell"></div>
+                <div class="class-cell">
+                    <div class="class-card" onclick="alert('View class details')">
+                        <div class="class-title">2nd - English</div>
+                        <div class="class-teacher">Ms. Sunita Singh</div>
+                        <div class="class-room">Room B2</div>
+                    </div>
+                </div>
+                <div class="class-cell"></div>
+                <div class="class-cell"></div>
+                <div class="class-cell"></div>
+            </div>
+
+            <div class="timetable-row">
+                <div class="time-cell">11:30</div>
+                <div class="class-cell"></div>
+                <div class="class-cell"></div>
+                <div class="class-cell"></div>
+                <div class="class-cell"></div>
+                <div class="class-cell"></div>
+            </div>
+
+            <div class="timetable-row">
+                <div class="time-cell">12:00</div>
+                <div class="class-cell"></div>
+                <div class="class-cell"></div>
+                <div class="class-cell"></div>
+                <div class="class-cell"></div>
+                <div class="class-cell"></div>
+            </div>
+
+            <div class="timetable-row">
+                <div class="time-cell">14:00</div>
+                <div class="class-cell"></div>
+                <div class="class-cell"></div>
+                <div class="class-cell"></div>
+                <div class="class-cell"></div>
+                <div class="class-cell"></div>
+            </div>
+
+            <div class="timetable-row">
+                <div class="time-cell">15:00</div>
+                <div class="class-cell"></div>
+                <div class="class-cell"></div>
+                <div class="class-cell"></div>
+                <div class="class-cell"></div>
+                <div class="class-cell"></div>
+            </div>
+
+            <div class="timetable-row">
+                <div class="time-cell">16:00</div>
+                <div class="class-cell"></div>
+                <div class="class-cell"></div>
+                <div class="class-cell"></div>
+                <div class="class-cell"></div>
+                <div class="class-cell"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Class Details -->
+    <h2 class="section-title">Class Details</h2>
+    <div class="details-container">
+        <table class="details-table">
+            <thead>
+                <tr>
+                    <th>CLASS</th>
+                    <th>TEACHER</th>
+                    <th>SCHEDULE</th>
+                    <th>STUDENTS</th>
+                    <th>ROOM</th>
+                    <th>ACTIONS</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        <div class="class-info-cell">
+                            <span class="class-name">LKG</span>
+                            <span class="class-subject">Basic Learning</span>
+                        </div>
+                    </td>
+                    <td>Ms. Priya Sharma</td>
+                    <td>
+                        <div>Monday</div>
+                        <div style="font-size: 12px; color: #6b7280;">09:00 - 10:00</div>
+                    </td>
+                    <td><span class="students-badge">12 students</span></td>
+                    <td>Room A1</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn edit" title="Edit" onclick="alert('Edit class')">✏️</button>
+                            <button class="action-btn delete" title="Delete" onclick="if(confirm('Delete this class?')) alert('Class deleted')">🗑️</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="class-info-cell">
+                            <span class="class-name">UKG</span>
+                            <span class="class-subject">Pre-Math</span>
+                        </div>
+                    </td>
+                    <td>Prof. Rajesh Kumar</td>
+                    <td>
+                        <div>Monday</div>
+                        <div style="font-size: 12px; color: #6b7280;">10:30 - 11:30</div>
+                    </td>
+                    <td><span class="students-badge">15 students</span></td>
+                    <td>Room A2</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn edit" title="Edit" onclick="alert('Edit class')">✏️</button>
+                            <button class="action-btn delete" title="Delete" onclick="if(confirm('Delete this class?')) alert('Class deleted')">🗑️</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="class-info-cell">
+                            <span class="class-name">1st</span>
+                            <span class="class-subject">Mathematics</span>
+                        </div>
+                    </td>
+                    <td>Dr. Anita Patel</td>
+                    <td>
+                        <div>Tuesday</div>
+                        <div style="font-size: 12px; color: #6b7280;">09:00 - 10:00</div>
+                    </td>
+                    <td><span class="students-badge">18 students</span></td>
+                    <td>Room B1</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn edit" title="Edit" onclick="alert('Edit class')">✏️</button>
+                            <button class="action-btn delete" title="Delete" onclick="if(confirm('Delete this class?')) alert('Class deleted')">🗑️</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="class-info-cell">
+                            <span class="class-name">2nd</span>
+                            <span class="class-subject">English</span>
+                        </div>
+                    </td>
+                    <td>Ms. Sunita Singh</td>
+                    <td>
+                        <div>Tuesday</div>
+                        <div style="font-size: 12px; color: #6b7280;">11:00 - 12:00</div>
+                    </td>
+                    <td><span class="students-badge">20 students</span></td>
+                    <td>Room B2</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn edit" title="Edit" onclick="alert('Edit class')">✏️</button>
+                            <button class="action-btn delete" title="Delete" onclick="if(confirm('Delete this class?')) alert('Class deleted')">🗑️</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="class-info-cell">
+                            <span class="class-name">3rd</span>
+                            <span class="class-subject">Science</span>
+                        </div>
+                    </td>
+                    <td>Prof. Amit Gupta</td>
+                    <td>
+                        <div>Wednesday</div>
+                        <div style="font-size: 12px; color: #6b7280;">10:00 - 11:00</div>
+                    </td>
+                    <td><span class="students-badge">16 students</span></td>
+                    <td>Room C1</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn edit" title="Edit" onclick="alert('Edit class')">✏️</button>
+                            <button class="action-btn delete" title="Delete" onclick="if(confirm('Delete this class?')) alert('Class deleted')">🗑️</button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+   <script>
+    // ========== API CONFIGURATION ==========
+    const API_BASE = '/api';
+    
+    // ========== LOADER FUNCTIONS ==========
+    function showLoader() {
+        if (!document.getElementById('globalLoader')) {
+            const loader = document.createElement('div');
+            loader.id = 'globalLoader';
+            loader.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:9999;';
+            loader.innerHTML = '<div style="background:white;padding:30px;border-radius:12px;font-size:18px;font-weight:600;box-shadow:0 10px 40px rgba(0,0,0,0.3);">Loading...</div>';
+            document.body.appendChild(loader);
+        }
+        document.getElementById('globalLoader').style.display = 'flex';
+    }
+
+    function hideLoader() {
+        const loader = document.getElementById('globalLoader');
+        if (loader) loader.style.display = 'none';
+    }
+
+    // ========== LOAD ALL CLASSES ==========
+    async function loadAllClasses() {
+        showLoader();
+        try {
+            const response = await fetch(`${API_BASE}/classes`, {
+                credentials: 'include'
+            });
+
+            if (!response.ok) {
+                if (response.status === 401) {
+                    window.location.href = 'adminTeacherlogin.html';
+                    return;
+                }
+                throw new Error('Failed to load classes');
+            }
+
+            const classes = await response.json();
+            updateStats(classes);
+            renderClassDetailsTable(classes);
+            renderWeeklyTimetable(classes);
+            
+        } catch (error) {
+            console.error('Error loading classes:', error);
+            alert('Failed to load classes. Please refresh the page.');
+        } finally {
+            hideLoader();
+        }
+    }
+
+    // ========== UPDATE STATISTICS ==========
+    function updateStats(classes) {
+        // Total Classes
+        const totalClasses = classes.length;
+        document.querySelector('.stat-card:nth-child(1) .number').textContent = totalClasses;
+        
+        // Today's Classes
+        const today = new Date().toLocaleDateString('en-US', { weekday: 'long' });
+        const todayClasses = classes.filter(c => c.day === today).length;
+        document.querySelector('.stat-card:nth-child(2) .number').textContent = todayClasses;
+        
+        // Total Students
+        const totalStudents = classes.reduce((sum, c) => sum + (parseInt(c.students) || 0), 0);
+        document.querySelector('.stat-card:nth-child(3) .number').textContent = totalStudents;
+        
+        // Active Days
+        const uniqueDays = [...new Set(classes.map(c => c.day))].length;
+        document.querySelector('.stat-card:nth-child(4) .number').textContent = uniqueDays;
+    }
+
+    // ========== RENDER CLASS DETAILS TABLE ==========
+    function renderClassDetailsTable(classes) {
+        const tbody = document.querySelector('.details-table tbody');
+        
+        if (!classes || classes.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px;color:#999;">No classes found. Click "Add Class" to create one.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = classes.map(cls => `
+            <tr data-class-id="${cls.id}">
+                <td>
+                    <div class="class-info-cell">
+                        <span class="class-name">${cls.standard}</span>
+                        <span class="class-subject">${cls.subject}</span>
+                    </div>
+                </td>
+                <td>${cls.teacher}</td>
+                <td>
+                    <div>${cls.day}</div>
+                    <div style="font-size: 12px; color: #6b7280;">${cls.startTime} - ${cls.endTime}</div>
+                </td>
+                <td><span class="students-badge">${cls.students} students</span></td>
+                <td>${cls.room}</td>
+                <td>
+                    <div class="action-buttons">
+                        <button class="action-btn edit" onclick="editClassById('${cls.id}')" title="Edit">✏️</button>
+                        <button class="action-btn delete" onclick="deleteClassById('${cls.id}', '${cls.standard} - ${cls.subject}')" title="Delete">🗑️</button>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    // ========== RENDER WEEKLY TIMETABLE ==========
+    function renderWeeklyTimetable(classes) {
+        // Clear all class cells
+        const classCells = document.querySelectorAll('.class-cell');
+        classCells.forEach(cell => cell.innerHTML = '');
+
+        // Time slots and days mapping
+        const timeSlots = ['09:00', '10:00', '11:00', '11:30', '12:00', '14:00', '15:00', '16:00'];
+        const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+
+        // Place classes in timetable
+        classes.forEach(cls => {
+            const dayIndex = days.indexOf(cls.day);
+            const timeIndex = timeSlots.indexOf(cls.startTime);
+
+            if (dayIndex >= 0 && timeIndex >= 0) {
+                // Calculate cell position (5 days per time slot)
+                const cellIndex = (timeIndex * 5) + dayIndex;
+                
+                if (classCells[cellIndex]) {
+                    classCells[cellIndex].innerHTML = `
+                        <div class="class-item" style="cursor:pointer;" onclick="alert('Class: ${cls.standard} - ${cls.subject}\\nTeacher: ${cls.teacher}\\nRoom: ${cls.room}')">
+                            <div class="class-title">${cls.standard} - ${cls.subject}</div>
+                            <div class="class-teacher">${cls.teacher}</div>
+                            <div class="class-room">${cls.room}</div>
+                        </div>
+                    `;
+                }
+            }
+        });
+    }
+
+    // ========== FILTER BY DAY ==========
+    function filterDay(button, day) {
+        // Remove active class from all tabs
+        document.querySelectorAll('.day-tab').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        
+        // Add active class to clicked tab
+        button.classList.add('active');
+        
+        // If 'all', reload everything
+        if (day === 'all') {
+            loadAllClasses();
+            return;
+        }
+        
+        // Filter classes by selected day
+        showLoader();
+        fetch(`${API_BASE}/classes?day=${day}`, {
+            credentials: 'include'
+        })
+        .then(response => {
+            if (!response.ok) throw new Error('Failed to filter classes');
+            return response.json();
+        })
+        .then(classes => {
+            renderClassDetailsTable(classes);
+            renderWeeklyTimetable(classes);
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Failed to filter classes');
+        })
+        .finally(() => {
+            hideLoader();
+        });
+    }
+
+    // ========== MODAL MANAGEMENT ==========
+    let editMode = false;
+    let currentEditId = null;
+
+    function openAddModal() {
+        editMode = false;
+        currentEditId = null;
+        
+        // Update modal title
+        document.getElementById('modalTitle').textContent = 'Add Class';
+        document.getElementById('saveBtn').textContent = 'Add Class';
+        
+        // Reset form
+        document.getElementById('addClassForm').reset();
+        
+        // Show modal
+        document.getElementById('addClassModal').classList.add('show');
+    }
+
+    function closeModal() {
+        document.getElementById('addClassModal').classList.remove('show');
+        document.getElementById('addClassForm').reset();
+        editMode = false;
+        currentEditId = null;
+    }
+
+    // Close modal on outside click
+    document.getElementById('addClassModal')?.addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeModal();
+        }
+    });
+
+    // Close modal on Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            const modal = document.getElementById('addClassModal');
+            if (modal && modal.classList.contains('show')) {
+                closeModal();
+            }
+        }
+    });
+
+    // ========== EDIT CLASS ==========
+    async function editClassById(classId) {
+        showLoader();
+        try {
+            const response = await fetch(`${API_BASE}/classes/${classId}`, {
+                credentials: 'include'
+            });
+
+            if (!response.ok) throw new Error('Failed to load class data');
+
+            const cls = await response.json();
+
+            editMode = true;
+            currentEditId = classId;
+
+            // Update modal
+            document.getElementById('modalTitle').textContent = 'Edit Class';
+            document.getElementById('saveBtn').textContent = 'Update Class';
+
+            // Populate form
+            document.getElementById('standard').value = cls.standard;
+            document.getElementById('subject').value = cls.subject;
+            document.getElementById('teacher').value = cls.teacher;
+            document.getElementById('day').value = cls.day;
+            document.getElementById('startTime').value = cls.startTime;
+            document.getElementById('endTime').value = cls.endTime;
+            document.getElementById('students').value = cls.students;
+            document.getElementById('room').value = cls.room;
+
+            // Show modal
+            document.getElementById('addClassModal').classList.add('show');
+
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Failed to load class data for editing.');
+        } finally {
+            hideLoader();
+        }
+    }
+
+    // ========== SAVE CLASS (ADD OR UPDATE) ==========
+    async function saveClass() {
+        const form = document.getElementById('addClassForm');
+
+        // Validate
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        // Collect data
+        const classData = {
+            standard: document.getElementById('standard').value,
+            subject: document.getElementById('subject').value,
+            teacher: document.getElementById('teacher').value,
+            day: document.getElementById('day').value,
+            startTime: document.getElementById('startTime').value,
+            endTime: document.getElementById('endTime').value,
+            students: parseInt(document.getElementById('students').value),
+            room: document.getElementById('room').value
+        };
+
+        // Validate time
+        if (classData.startTime >= classData.endTime) {
+            alert('End time must be after start time');
+            return;
+        }
+
+        showLoader();
+
+        try {
+            const url = editMode 
+                ? `${API_BASE}/classes/${currentEditId}`
+                : `${API_BASE}/classes`;
+
+            const method = editMode ? 'PUT' : 'POST';
+
+            const response = await fetch(url, {
+                method: method,
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(classData)
+            });
+
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.message || 'Failed to save class');
+            }
+
+            alert(editMode ? 'Class updated successfully!' : 'Class added successfully!');
+
+            closeModal();
+            await loadAllClasses();
+
+        } catch (error) {
+            console.error('Error:', error);
+            alert(error.message || 'Failed to save class. Please try again.');
+        } finally {
+            hideLoader();
+        }
+    }
+
+    // ========== DELETE CLASS ==========
+    async function deleteClassById(classId, className) {
+        if (!confirm(`Are you sure you want to delete "${className}"?\n\nThis action cannot be undone.`)) {
+            return;
+        }
+
+        showLoader();
+
+        try {
+            const response = await fetch(`${API_BASE}/classes/${classId}`, {
+                method: 'DELETE',
+                credentials: 'include'
+            });
+
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.message || 'Failed to delete class');
+            }
+
+            alert('Class deleted successfully!');
+            await loadAllClasses();
+
+        } catch (error) {
+            console.error('Error:', error);
+            alert(error.message || 'Failed to delete class. Please try again.');
+        } finally {
+            hideLoader();
+        }
+    }
+
+    // ========== INITIALIZE ON PAGE LOAD ==========
+    document.addEventListener('DOMContentLoaded', function() {
+        loadAllClasses();
+    });
+</script>
+<!-- Add/Edit Class Modal -->
+<div class="modal" id="addClassModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="modalTitle">Add New Class</h2>
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="addClassForm">
+                <div class="form-group">
+                    <label for="standard">Standard *</label>
+                    <select id="standard" required>
+                        <option value="">Select Standard</option>
+                        <option value="Nursery">Nursery</option>
+                        <option value="LKG">LKG</option>
+                        <option value="UKG">UKG</option>
+                        <option value="1st">1st</option>
+                        <option value="2nd">2nd</option>
+                        <option value="3rd">3rd</option>
+                        <option value="4th">4th</option>
+                        <option value="5th">5th</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="subject">Subject *</label>
+                    <input type="text" id="subject" placeholder="Enter subject name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="teacher">Teacher *</label>
+                    <select id="teacher" required>
+                        <option value="">Select Teacher</option>
+                        <option value="Ms. Priya Sharma">Ms. Priya Sharma</option>
+                        <option value="Prof. Rajesh Kumar">Prof. Rajesh Kumar</option>
+                        <option value="Dr. Anita Patel">Dr. Anita Patel</option>
+                        <option value="Prof. Amit Gupta">Prof. Amit Gupta</option>
+                        <option value="Ms. Sunita Singh">Ms. Sunita Singh</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="day">Day *</label>
+                    <select id="day" required>
+                        <option value="">Select Day</option>
+                        <option value="Monday">Monday</option>
+                        <option value="Tuesday">Tuesday</option>
+                        <option value="Wednesday">Wednesday</option>
+                        <option value="Thursday">Thursday</option>
+                        <option value="Friday">Friday</option>
+                        <option value="Saturday">Saturday</option>
+                    </select>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;">
+                    <div class="form-group">
+                        <label for="startTime">Start Time *</label>
+                        <select id="startTime" required>
+                            <option value="">Start Time</option>
+                            <option value="08:00">08:00 AM</option>
+                            <option value="09:00">09:00 AM</option>
+                            <option value="10:00">10:00 AM</option>
+                            <option value="10:30">10:30 AM</option>
+                            <option value="11:00">11:00 AM</option>
+                            <option value="11:30">11:30 AM</option>
+                            <option value="12:00">12:00 PM</option>
+                            <option value="13:00">01:00 PM</option>
+                            <option value="14:00">02:00 PM</option>
+                            <option value="15:00">03:00 PM</option>
+                            <option value="16:00">04:00 PM</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="endTime">End Time *</label>
+                        <select id="endTime" required>
+                            <option value="">End Time</option>
+                            <option value="09:00">09:00 AM</option>
+                            <option value="10:00">10:00 AM</option>
+                            <option value="10:30">10:30 AM</option>
+                            <option value="11:00">11:00 AM</option>
+                            <option value="11:30">11:30 AM</option>
+                            <option value="12:00">12:00 PM</option>
+                            <option value="13:00">01:00 PM</option>
+                            <option value="14:00">02:00 PM</option>
+                            <option value="15:00">03:00 PM</option>
+                            <option value="16:00">04:00 PM</option>
+                            <option value="17:00">05:00 PM</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;">
+                    <div class="form-group">
+                        <label for="students">Number of Students *</label>
+                        <input type="number" id="students" placeholder="Enter number" required min="1" max="100">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="room">Room *</label>
+                        <input type="text" id="room" placeholder="e.g., Room A1" required>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="modal-btn cancel" type="button" onclick="closeModal()">Cancel</button>
+            <button class="modal-btn save" type="button" id="saveBtn" onclick="saveClass()">Add Class</button>
+        </div>
+    </div>
+</div>
+</body>
+</html>

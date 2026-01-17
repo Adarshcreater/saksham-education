@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Management</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            font-size: 24px;
+            color: #333;
+            padding: 20px;
+            align-items: center;
+         
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        .header { display: flex; align-items: center; gap: 12px; margin-bottom: 30px; }
+        .header-icon { width: 32px; height: 32px; color: #14b8a6; }
+        .header h1 { font-size: 28px; font-weight: 600; }
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .left-controls { display: flex; gap: 15px; align-items: center; }
+        .date-input {
+            padding: 10px 15px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .dropdown {
+            padding: 10px 15px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            min-width: 150px;
+        }
+        .right-controls { display: flex; gap: 10px; }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-primary { background: #14b8a6; color: white; }
+        .btn-primary:hover { background: #0d9488; }
+        .btn-secondary { background: white; color: #666; border: 1px solid #e5e7eb; }
+        .btn-secondary:hover { background: #f9fafb; }
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        thead { background: #f9fafb; }
+        th {
+            text-align: left;
+            padding: 16px 20px;
+            font-weight: 600;
+            color: #374151;
+            font-size: 14px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        td {
+            padding: 16px 20px;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: 14px;
+        }
+        tbody tr:hover { background: #f9fafb; }
+        .status-buttons { display: flex; gap: 10px; }
+        .status-btn {
+            padding: 6px 14px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .status-btn.present { background: #e5e7eb; color: #374151; }
+        .status-btn.present.active { background: #10b981; color: white; }
+        .status-btn.absent { background: #ef4444; color: white; }
+        .status-btn.late { background: #e5e7eb; color: #374151; }
+        .status-btn.late.active { background: #f59e0b; color: white; }
+        .status-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+        .bottom-controls {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            padding: 20px 0;
+        }
+        .weekly-overview {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .weekly-overview h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 25px;
+        }
+        .week-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+        }
+        .day-card { background: #f9fafb; padding: 20px; border-radius: 10px; }
+        .day-name { font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 12px; }
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #14b8a6, #10b981);
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+        .percentage { font-size: 13px; color: #666; }
+        /* Highlight missing rows */
+        .row-error { background: #fff0f0 !important; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <svg class="header-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+            </svg>
+            <h1>Attendance Management</h1>
+        </div>
+
+        <div class="controls">
+            <div<input type="date" class="date-input" required>
+                <select class="dropdown" required>
+                    <option value="all">All Standards</option>
+                    <option value="std1">Std 1</option>
+                    <option value="std2">Std 2</option>
+                    <option value="std3">Std 3</option>
+                </select>
+            </div>
+            <div class="right-controls">
+                <button type="button" class="btn btn-primary" id="markAllPresent">✓ Mark All Present</button>
+                <button type="button" class="btn btn-secondary" id="resetAll">↻ Reset</button>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Roll No.</th>
+                        <th>Student</th>
+                        <th>Standard</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="attendanceTable">
+                    <tr>
+                        <td>1</td>
+                        <td>Aarav Patil</td>
+                        <td>Std 1</td>
+                        <td>
+                            <div class="status-buttons">
+                                <button type="button" class="status-btn present">P - Present</button>
+                                <button type="button" class="status-btn absent">A - Absent</button>
+                                <button type="button" class="status-btn late">L - Late</button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>Saanvi Kulkarni</td>
+                        <td>Std 1</td>
+                        <td>
+                            <div class="status-buttons">
+                                <button type="button" class="status-btn present">P - Present</button>
+                                <button type="button" class="status-btn absent">A - Absent</button>
+                                <button type="button" class="status-btn late">L - Late</button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>11</td>
+                        <td>Vihaan Deshmukh</td>
+                        <td>Std 2</td>
+                        <td>
+                            <div class="status-buttons">
+                                <button type="button" class="status-btn present">P - Present</button>
+                                <button type="button" class="status-btn absent">A - Absent</button>
+                                <button type="button" class="status-btn late">L - Late</button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>12</td>
+                        <td>Anaya Joshi</td>
+                        <td>Std 2</td>
+                        <td>
+                            <div class="status-buttons">
+                                <button type="button" class="status-btn present">P - Present</button>
+                                <button type="button" class="status-btn absent">A - Absent</button>
+                                <button type="button" class="status-btn late">L - Late</button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>21</td>
+                        <td>Kabir Shinde</td>
+                        <td>Std 3</td>
+                        <td>
+                            <div class="status-buttons">
+                                <button type="button" class="status-btn present">P - Present</button>
+                                <button type="button" class="status-btn absent">A - Absent</button>
+                                <button type="button" class="status-btn late">L - Late</button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>22</td>
+                        <td>Mira Gokhale</td>
+                        <td>Std 3</td>
+                        <td>
+                            <div class="status-buttons">
+                                <button type="button" class="status-btn present">P - Present</button>
+                                <button type="button" class="status-btn absent">A - Absent</button>
+                                <button type="button" class="status-btn late">L - Late</button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="bottom-controls">
+            <button type="button" class="btn btn-secondary" id="resetBottom">↻ Reset Changes</button>
+            <button type="button" class="btn btn-primary" id="saveAttendance">💾 Save Attendance</button>
+        </div>
+
+        <div class="weekly-overview">
+            <h2>Weekly Overview</h2>
+            <div class="week-grid">
+                <div class="day-card">
+                    <div class="day-name">Mon</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 72%"></div>
+                    </div>
+                    <div class="percentage">72% present</div>
+                </div>
+                <div class="day-card">
+                    <div class="day-name">Tue</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 72%"></div>
+                    </div>
+                    <div class="percentage">72% present</div>
+                </div>
+                <div class="day-card">
+                    <div class="day-name">Wed</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 72%"></div>
+                    </div>
+                    <div class="percentage">72% present</div>
+                </div>
+                <div class="day-card">
+                    <div class="day-name">Thu</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 72%"></div>
+                    </div>
+                    <div class="percentage">72% present</div>
+                </div>
+                <div class="day-card">
+                    <div class="day-name">Fri</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 72%"></div>
+                    </div>
+                    <div class="percentage">72% present</div>
+                </div>
+                <div class="day-card">
+                    <div class="day-name">Sat</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 72%"></div>
+                    </div>
+                    <div class="percentage">72% present</div>
+                </div>
+            </div>
+        </div>
+    </div>
+<script>
+(function() {
+    'use strict';
+    
+    const API_BASE = '/api';
+    let currentAttendanceData = {};
+
+    console.log('🚀 Script loaded');
+
+    // Utility Functions
+    function showLoader() {
+        if (!document.getElementById('globalLoader')) {
+            const loader = document.createElement('div');
+            loader.id = 'globalLoader';
+            loader.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:9999;';
+            loader.innerHTML = '<div style="background:white;padding:30px;border-radius:12px;"><div style="border:4px solid #f3f4f6;border-top:4px solid #14b8a6;border-radius:50%;width:40px;height:40px;animation:spin 1s linear infinite;margin:0 auto 15px;"></div><div>Loading...</div></div>';
+            const style = document.createElement('style');
+            style.textContent = '@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }';
+            document.head.appendChild(style);
+            document.body.appendChild(loader);
+        }
+        document.getElementById('globalLoader').style.display = 'flex';
+    }
+
+    function hideLoader() {
+        const loader = document.getElementById('globalLoader');
+        if (loader) loader.style.display = 'none';
+    }
+
+    function renderAttendanceTable(students) {
+        const tbody = document.getElementById('attendanceTable');
+        
+        console.log('📊 Rendering', students.length, 'students');
+        
+        if (!students || students.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:40px;color:#6b7280;">No students found</td></tr>';
+            currentAttendanceData = {};
+            return;
+        }
+
+        tbody.innerHTML = students.map(student => `
+            <tr data-student-id="${student.id}">
+                <td>${student.rollNo}</td>
+                <td>${student.name}</td>
+                <td>${student.standard}</td>
+                <td>
+                    <div class="status-buttons">
+                        <button type="button" class="status-btn present ${student.attendance === 'present' ? 'active' : ''}">P - Present</button>
+                        <button type="button" class="status-btn absent ${student.attendance === 'absent' ? 'active' : ''}">A - Absent</button>
+                        <button type="button" class="status-btn late ${student.attendance === 'late' ? 'active' : ''}">L - Late</button>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+
+        currentAttendanceData = {};
+        students.forEach(student => {
+            currentAttendanceData[student.id] = student.attendance || null;
+        });
+        
+        console.log('✅ Rendered', students.length, 'students');
+    }
+
+    async function loadStudentsForAttendance() {
+        const dateInput = document.querySelector('.date-input');
+        const standardSelect = document.querySelector('.dropdown');
+        
+        console.log('🔄 Loading students...');
+        
+        if (!dateInput.value) {
+            alert('Please select a date first');
+            return;
+        }
+
+        showLoader();
+        try {
+            const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+            
+            const params = new URLSearchParams({
+                date: dateInput.value,
+                standard: standardSelect.value
+            });
+
+            const response = await fetch(`${API_BASE}/attendance/students?${params}`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                credentials: 'include'
+            });
+
+            if (!response.ok) throw new Error('Failed to load students');
+
+            const data = await response.json();
+            console.log('✅ Data received:', data);
+            
+            const students = Array.isArray(data) ? data : (data.students || []);
+            console.log('📚 Students:', students.length);
+            
+            renderAttendanceTable(students);
+            
+        } catch (error) {
+            console.error('❌ Error:', error);
+            alert('Failed to load students: ' + error.message);
+        } finally {
+            hideLoader();
+        }
+    }
+
+    function resetAttendanceStatus() {
+        console.log('🔄 Resetting attendance');
+        document.querySelectorAll('.status-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('#attendanceTable tr').forEach(row => {
+            row.classList.remove('row-error');
+            const studentId = row.getAttribute('data-student-id');
+            if (studentId) currentAttendanceData[studentId] = null;
+        });
+    }
+
+    // Initialize when DOM is ready
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('✅ DOM Ready - Initializing...');
+        
+        // Set today's date
+        const dateInput = document.querySelector('.date-input');
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.value = today;
+        dateInput.max = today;
+        console.log('📅 Date set to:', today);
+        
+        // Load students
+        loadStudentsForAttendance();
+        
+        // Date/Standard change listeners
+        dateInput.addEventListener('change', function() {
+            console.log('📅 Date changed to:', this.value);
+            loadStudentsForAttendance();
+        });
+        
+        document.querySelector('.dropdown').addEventListener('change', function() {
+            console.log('📊 Standard changed to:', this.value);
+            loadStudentsForAttendance();
+        });
+
+        // Table click handler
+        document.getElementById('attendanceTable').addEventListener('click', function(e) {
+            if (e.target.classList.contains('status-btn')) {
+                console.log('👆 Status button clicked');
+                const row = e.target.closest('tr');
+                const studentId = row.getAttribute('data-student-id');
+                const buttons = row.querySelectorAll('.status-btn');
+                
+                buttons.forEach(btn => btn.classList.remove('active'));
+                e.target.classList.add('active');
+                row.classList.remove('row-error');
+                
+                let status = 'absent';
+                if (e.target.classList.contains('present')) status = 'present';
+                else if (e.target.classList.contains('late')) status = 'late';
+                
+                currentAttendanceData[studentId] = status;
+                console.log('✓ Marked', studentId, 'as', status);
+            }
+        });
+
+        // Mark All Present
+        document.getElementById('markAllPresent').addEventListener('click', function() {
+            console.log('✅ Mark all present clicked');
+            document.querySelectorAll('#attendanceTable tr[data-student-id]').forEach(row => {
+                const studentId = row.getAttribute('data-student-id');
+                const buttons = row.querySelectorAll('.status-btn');
+                const presentBtn = row.querySelector('.status-btn.present');
+                
+                buttons.forEach(b => b.classList.remove('active'));
+                if (presentBtn) {
+                    presentBtn.classList.add('active');
+                    row.classList.remove('row-error');
+                    currentAttendanceData[studentId] = 'present';
+                }
+            });
+            console.log('✅ All marked present');
+        });
+
+        // Reset buttons
+        document.getElementById('resetAll').addEventListener('click', resetAttendanceStatus);
+        document.getElementById('resetBottom').addEventListener('click', resetAttendanceStatus);
+
+        // Save Attendance
+        document.getElementById('saveAttendance').addEventListener('click', async function(e) {
+            e.preventDefault();
+            console.log('💾 Save clicked');
+            
+            const dateInput = document.querySelector('.date-input');
+            const dropdown = document.querySelector('.dropdown');
+            
+            if (!dateInput.value) {
+                alert('Please select a date.');
+                return;
+            }
+
+            const selectedDate = new Date(dateInput.value);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            selectedDate.setHours(0, 0, 0, 0);
+            
+            if (selectedDate > today) {
+                alert('Future dates are not allowed.');
+                return;
+            }
+
+            let hasError = false;
+            const attendanceRecords = [];
+            
+            document.querySelectorAll('#attendanceTable tr[data-student-id]').forEach(row => {
+                const studentId = row.getAttribute('data-student-id');
+                if (!studentId) return;
+                
+                const active = row.querySelector('.status-btn.active');
+                if (!active) {
+                    row.classList.add('row-error');
+                    hasError = true;
+                } else {
+                    row.classList.remove('row-error');
+                    
+                    let status = 'absent';
+                    if (active.classList.contains('present')) status = 'present';
+                    else if (active.classList.contains('late')) status = 'late';
+                    
+                    attendanceRecords.push({ studentId, status });
+                }
+            });
+
+            console.log('📝 Records:', attendanceRecords);
+
+            if (hasError) {
+                alert('Please select attendance status for all students (highlighted in red).');
+                return;
+            }
+
+            if (attendanceRecords.length === 0) {
+                alert('No students to mark attendance for.');
+                return;
+            }
+
+            const btn = this;
+            btn.disabled = true;
+            const originalText = btn.textContent;
+            btn.textContent = 'Saving...';
+            showLoader();
+
+            try {
+                const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+                
+                const response = await fetch(`${API_BASE}/attendance/bulk`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        date: dateInput.value,
+                        standard: dropdown.value,
+                        records: attendanceRecords
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.message || 'Failed to save attendance');
+                }
+
+                alert('✅ ' + result.message);
+                await loadStudentsForAttendance();
+                
+            } catch (error) {
+                console.error('❌ Error:', error);
+                alert('❌ ' + error.message);
+            } finally {
+                hideLoader();
+                btn.disabled = false;
+                btn.textContent = originalText;
+            }
+        });
+
+        console.log('✅ All event listeners attached');
+    });
+})();
+</script>
+</body>
+</html>

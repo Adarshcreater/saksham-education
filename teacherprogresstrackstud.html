@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Progress Tracking</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            display: flex;
+            gap: 24px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .left-panel {
+            flex: 1;
+            transition: all 0.3s;
+        }
+
+        .left-panel.shrink {
+            flex: 0.45;
+        }
+
+        .right-panel {
+            flex: 0.55;
+            background-color: white;
+            border-radius: 8px;
+            padding: 24px;
+            display: none;
+            overflow-y: auto;
+            max-height: calc(100vh - 40px);
+        }
+
+        .right-panel.active {
+            display: block;
+        }
+
+        .header {
+            background-color: white;
+            padding: 24px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            color: #1a1a1a;
+        }
+
+        .header-left p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background-color: #059669;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #047857;
+        }
+
+        .btn-secondary {
+            background-color: white;
+            color: #666;
+            border: 1px solid #ddd;
+        }
+
+        .btn-secondary:hover {
+            background-color: #f9f9f9;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .stat-icon.purple { background-color: #7c3aed; color: white; }
+        .stat-icon.green { background-color: #059669; color: white; }
+        .stat-icon.cyan { background-color: #06b6d4; color: white; }
+        .stat-icon.orange { background-color: #f59e0b; color: white; }
+
+        .stat-info h3 {
+            font-size: 13px;
+            color: #666;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .stat-info p {
+            font-size: 28px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .main-content {
+            background-color: white;
+            border-radius: 8px;
+            padding: 24px;
+        }
+
+        .search-filter {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .search-box {
+            flex: 1;
+            padding: 10px 16px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        select {
+            padding: 10px 16px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            background-color: white;
+            cursor: pointer;
+            min-width: 120px;
+        }
+
+        .student-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .student-card {
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .student-card:hover {
+            border-color: #059669;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .student-card.selected {
+            background-color: #d1fae5;
+            border-color: #059669;
+        }
+
+        .student-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .student-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+        }
+
+        .student-details {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .update-date {
+            font-size: 13px;
+            color: #999;
+        }
+
+        .badges {
+            display: flex;
+            gap: 8px;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .badge-attendance {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-assessments {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        /* Right Panel Styles */
+        .detail-header {
+            margin-bottom: 24px;
+        }
+
+        .detail-header h2 {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .detail-header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .last-updated {
+            font-size: 13px;
+            color: #999;
+            margin-top: 8px;
+        }
+
+        .section {
+            margin-bottom: 32px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #1a1a1a;
+        }
+
+        .assessments-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .assessment-card {
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .assessment-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .assessment-name {
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .assessment-date {
+            font-size: 13px;
+            color: #999;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #e5e5e5;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: #059669;
+            transition: width 0.3s;
+        }
+
+        .score-text {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .notes-section {
+            margin-bottom: 24px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        .char-count {
+            text-align: right;
+            font-size: 13px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .quick-update {
+            margin-top: 24px;
+        }
+
+        .quick-update-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .quick-btn {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background-color: white;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .quick-btn:hover {
+            border-color: #059669;
+            background-color: #f0fdf4;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-left">
+            <h1>Progress Tracking</h1>
+            <p>Update academic progress for Nursery, LKG, UKG and Standards 1-5.</p>
+        </div>
+        <div class="header-right">
+            <button class="btn btn-primary" onclick="saveUpdates()">
+                💾 Save Updates
+            </button>
+            <button class="btn btn-secondary" onclick="resetAll()">
+                ↻ Reset
+            </button>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon purple">📅</div>
+            <div class="stat-info">
+                <h3>Students Selected</h3>
+                <p id="students-count">0</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon green">📊</div>
+            <div class="stat-info">
+                <h3>Avg Assessment Score</h3>
+                <p id="avg-score">0%</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon cyan">✓</div>
+            <div class="stat-info">
+                <h3>Avg Attendance</h3>
+                <p id="avg-attendance">0%</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon orange">🔍</div>
+            <div class="stat-info">
+                <h3>Filters Active</h3>
+                <p>0</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="left-panel" id="leftPanel">
+            <div class="main-content">
+                <div class="search-filter">
+                    <input type="text" class="search-box" placeholder="Search by name or ID" id="searchBox">
+                    <select id="stdFilter">
+                        <option>All</option>
+                        <option>Std 1</option>
+                        <option>Std 2</option>
+                        <option>Std 3</option>
+                        <option>Std UKG</option>
+                    </select>
+                    <select id="subjectFilter">
+                        <option>All</option>
+                        <option>Maths</option>
+                        <option>English</option>
+                        <option>Marathi</option>
+                        <option>EVS</option>
+                    </select>
+                </div>
+
+                <div class="student-list" id="studentList">
+                    <!-- Students will be loaded dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <div class="right-panel" id="rightPanel">
+            <div class="detail-header">
+                <h2 id="detailName">Select a student</h2>
+                <p id="detailInfo"></p>
+                <p class="last-updated" id="detailUpdated"></p>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Assessments</div>
+                <div class="assessments-grid" id="assessmentsList">
+                    <!-- Assessments will be loaded dynamically -->
+                </div>
+            </div>
+
+            <div class="section notes-section">
+                <div class="section-title">Teacher Notes</div>
+                <textarea id="teacherNotes" placeholder="Add notes about student progress..." maxlength="500"></textarea>
+                <div class="char-count"><span id="charCount">0</span>/500</div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="saveNote()">
+                    💾 Save Note
+                </button>
+                <button class="btn btn-secondary" onclick="discardChanges()">
+                    Discard
+                </button>
+            </div>
+
+            <div class="section quick-update">
+                <div class="section-title">Add New Assessment</div>
+                <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px;">
+                    <input type="text" id="assessmentName" class="search-box" placeholder="Assessment Name (e.g., Math Quiz, Reading Test)" style="flex: 1;">
+                    <input type="date" id="assessmentDate" class="search-box" style="flex: 1;">
+                    <input type="number" id="assessmentScore" class="search-box" placeholder="Score (%)" min="0" max="100" style="flex: 1;">
+                </div>
+                <button class="btn btn-primary" onclick="addCustomAssessment()" style="width: 100%; justify-content: center;">
+                    ➕ Add Assessment
+                </button>
+                
+                <div style="margin-top: 24px;">
+                    <div class="section-title">Quick Score Templates</div>
+                    <div class="quick-update-grid">
+                        <button class="quick-btn" onclick="quickUpdate(60)">60%</button>
+                        <button class="quick-btn" onclick="quickUpdate(70)">70%</button>
+                        <button class="quick-btn" onclick="quickUpdate(80)">80%</button>
+                        <button class="quick-btn" onclick="quickUpdate(90)">90%</button>
+                        <button class="quick-btn" onclick="quickUpdate(100)">100%</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+const API_BASE = '/api/progress-reports';
+
+function getAuthHeaders() {
+    const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+    return {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+    };
+}
+
+function showLoader() {
+    if (!document.getElementById('globalLoader')) {
+        const loader = document.createElement('div');
+        loader.id = 'globalLoader';
+        loader.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:9999;';
+        loader.innerHTML = '<div style="background:white;padding:30px;border-radius:12px;">Loading...</div>';
+        document.body.appendChild(loader);
+    }
+    document.getElementById('globalLoader').style.display = 'flex';
+}
+
+function hideLoader() {
+    const loader = document.getElementById('globalLoader');
+    if (loader) loader.style.display = 'none';
+}
+
+let students = [];
+let currentStudent = null;
+
+async function loadStudentsProgress() {
+    showLoader();
+    try {
+        const response = await fetch(`${API_BASE}/teacher/my-students`, {
+            credentials: 'include',
+            headers: getAuthHeaders()
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            console.error('Server error:', errorData);
+            throw new Error(errorData.message || `HTTP ${response.status}: Failed to load students`);
+        }
+
+        const data = await response.json();
+        console.log('Received data:', data);
+        
+        if (!data.success) {
+            throw new Error(data.message || 'Failed to load students');
+        }
+
+        students = data.students || [];
+        console.log('Loaded students:', students.length);
+        
+        renderStudentsList(students);
+        updateStatsCount();
+        
+    } catch (error) {
+        console.error('Error loading students:', error);
+        alert('Failed to load student progress data: ' + error.message);
+    } finally {
+        hideLoader();
+    }
+}
+
+function renderStudentsList(studentList) {
+    const list = document.getElementById('studentList');
+    
+    if (!studentList || studentList.length === 0) {
+        list.innerHTML = '<div style="text-align:center;padding:40px;color:#999;">No students assigned</div>';
+        return;
+    }
+    
+    list.innerHTML = studentList.map((student, index) => `
+        <div class="student-card" onclick="selectStudent(${index})">
+            <div class="student-header">
+                <div>
+                    <div class="student-name">${student.name || 'N/A'}</div>
+                    <div class="student-details">${student.id || 'N/A'} • ${student.standard || 'N/A'} • ${student.subject || 'N/A'}</div>
+                </div>
+                <div class="update-date">Updated ${student.lastUpdated || 'N/A'}</div>
+            </div>
+            <div class="badges">
+                <span class="badge badge-attendance">Attendance ${student.attendance || 0}%</span>
+                <span class="badge badge-assessments">Assessments ${(student.assessments || []).length}</span>
+            </div>
+        </div>
+    `).join('');
+}
+
+function updateStatsCount() {
+    document.getElementById('students-count').textContent = students.length;
+    
+    // Calculate average score
+    let totalScore = 0;
+    let scoreCount = 0;
+    let totalAttendance = 0;
+    
+    students.forEach(student => {
+        if (student.assessments && student.assessments.length > 0) {
+            student.assessments.forEach(assessment => {
+                totalScore += assessment.score || 0;
+                scoreCount++;
+            });
+        }
+        totalAttendance += student.attendance || 0;
+    });
+    
+    const avgScore = scoreCount > 0 ? Math.round(totalScore / scoreCount) : 0;
+    const avgAttendance = students.length > 0 ? Math.round(totalAttendance / students.length) : 0;
+    
+    document.getElementById('avg-score').textContent = avgScore + '%';
+    document.getElementById('avg-attendance').textContent = avgAttendance + '%';
+}
+
+function selectStudent(index) {
+    if (!students[index]) {
+        console.error('Student not found at index:', index);
+        return;
+    }
+    
+    currentStudent = index;
+    const student = students[index];
+    
+    // Update selected state
+    const cards = document.querySelectorAll('.student-card');
+    cards.forEach((card, i) => {
+        card.classList.toggle('selected', i === index);
+    });
+
+    // Show right panel
+    document.getElementById('rightPanel').classList.add('active');
+    document.getElementById('leftPanel').classList.add('shrink');
+
+    // Update detail panel
+    document.getElementById('detailName').textContent = student.name || 'N/A';
+    document.getElementById('detailInfo').textContent = `${student.id || 'N/A'} • ${student.standard || 'N/A'} • ${student.subject || 'N/A'}`;
+    document.getElementById('detailUpdated').textContent = `Last updated ${student.lastUpdated || 'N/A'}`;
+    
+    // Update assessments
+    const assessmentsList = document.getElementById('assessmentsList');
+    if (student.assessments && student.assessments.length > 0) {
+        assessmentsList.innerHTML = student.assessments.map(assessment => `
+            <div class="assessment-card">
+                <div class="assessment-header">
+                    <span class="assessment-name">${assessment.name || 'Assessment'}</span>
+                    <span class="assessment-date">${assessment.date || 'N/A'}</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: ${assessment.score || 0}%"></div>
+                </div>
+                <div class="score-text">Score: ${assessment.score || 0}%</div>
+            </div>
+        `).join('');
+    } else {
+        assessmentsList.innerHTML = '<div style="text-align:center;color:#999;">No assessments yet</div>';
+    }
+
+    // Update notes
+    const notesArea = document.getElementById('teacherNotes');
+    notesArea.value = student.notes || '';
+    updateCharCount();
+    
+    // Set today's date as default in assessment form
+    document.getElementById('assessmentDate').value = new Date().toISOString().split('T')[0];
+}
+
+function updateCharCount() {
+    const textarea = document.getElementById('teacherNotes');
+    const charCount = document.getElementById('charCount');
+    charCount.textContent = textarea.value.length;
+}
+
+document.getElementById('teacherNotes').addEventListener('input', updateCharCount);
+
+async function saveNote() {
+    if (currentStudent === null) {
+        alert('Please select a student first');
+        return;
+    }
+
+    const notes = document.getElementById('teacherNotes').value;
+    const studentId = students[currentStudent].id;
+
+    showLoader();
+    try {
+        const response = await fetch(`${API_BASE}/teacher/student/${studentId}/notes`, {
+            method: 'PUT',
+            credentials: 'include',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({ notes: notes })
+        });
+
+        if (!response.ok) throw new Error('Failed to save note');
+
+        const result = await response.json();
+        
+        if (result.success) {
+            students[currentStudent].notes = notes;
+            alert('Note saved successfully!');
+        } else {
+            throw new Error(result.message || 'Failed to save note');
+        }
+        
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Failed to save note. Please try again.');
+    } finally {
+        hideLoader();
+    }
+}
+
+function discardChanges() {
+    if (currentStudent !== null) {
+        document.getElementById('teacherNotes').value = students[currentStudent].notes || '';
+        updateCharCount();
+    }
+}
+
+async function addCustomAssessment() {
+    if (currentStudent === null) {
+        alert('Please select a student first');
+        return;
+    }
+
+    const name = document.getElementById('assessmentName').value.trim();
+    const date = document.getElementById('assessmentDate').value;
+    const score = parseInt(document.getElementById('assessmentScore').value);
+
+    // Validation
+    if (!name) {
+        alert('Please enter an assessment name');
+        return;
+    }
+
+    if (!date) {
+        alert('Please select a date');
+        return;
+    }
+
+    if (isNaN(score) || score < 0 || score > 100) {
+        alert('Please enter a valid score between 0 and 100');
+        return;
+    }
+
+    const studentId = students[currentStudent].id;
+    const assessment = {
+        name: name,
+        date: date,
+        score: score
+    };
+
+    showLoader();
+    try {
+        const response = await fetch(`${API_BASE}/teacher/student/${studentId}/assessments`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: getAuthHeaders(),
+            body: JSON.stringify(assessment)
+        });
+
+        if (!response.ok) throw new Error('Failed to add assessment');
+
+        const result = await response.json();
+        
+        if (result.success && result.assessment) {
+            students[currentStudent].assessments.push(result.assessment);
+            selectStudent(currentStudent);
+            updateStatsCount();
+            
+            // Clear the form
+            document.getElementById('assessmentName').value = '';
+            document.getElementById('assessmentDate').value = '';
+            document.getElementById('assessmentScore').value = '';
+            
+            alert(`Assessment "${name}" added successfully with ${score}% score!`);
+        } else {
+            throw new Error(result.message || 'Failed to add assessment');
+        }
+        
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Failed to add assessment. Please try again.');
+    } finally {
+        hideLoader();
+    }
+}
+
+async function quickUpdate(score) {
+    if (currentStudent === null) {
+        alert('Please select a student first');
+        return;
+    }
+
+    // Pre-fill the form with quick values
+    document.getElementById('assessmentName').value = 'Quick Assessment';
+    document.getElementById('assessmentDate').value = new Date().toISOString().split('T')[0];
+    document.getElementById('assessmentScore').value = score;
+}
+
+function saveUpdates() {
+    alert('All updates saved successfully!');
+}
+
+function resetAll() {
+    if (confirm('Are you sure you want to reset all changes?')) {
+        location.reload();
+    }
+}
+
+// Search functionality
+document.getElementById('searchBox').addEventListener('input', function(e) {
+    const searchTerm = e.target.value.toLowerCase();
+    const cards = document.querySelectorAll('.student-card');
+    cards.forEach((card, index) => {
+        if (students[index]) {
+            const student = students[index];
+            const searchText = `${student.name} ${student.id} ${student.standard} ${student.subject}`.toLowerCase();
+            card.style.display = searchText.includes(searchTerm) ? 'block' : 'none';
+        }
+    });
+});
+
+// Initialize
+document.addEventListener('DOMContentLoaded', loadStudentsProgress);
+</script>
+</body>
+</html>

@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saksham - Empowering Underprivileged Students</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Header Navigation */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: #5b4cdb;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-admin {
+            background: #5b4cdb;
+            color: white;
+        }
+
+        .btn-teacher {
+            background: #22c55e;
+            color: white;
+        }
+
+        /* Hero Section */
+        .hero {
+            margin-top: 80px;
+            height: 90vh;
+            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('img1.jpeg');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .hero h1 {
+            font-size: 60px;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .hero p {
+            font-size: 22px;
+            max-width: 900px;
+            line-height: 1.6;
+            margin-bottom: 50px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 40px;
+            margin-top: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            color: #333;
+            padding: 30px 50px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .stat-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 16px;
+            color: #666;
+        }
+
+        /* Education System Section */
+        .education-system {
+            padding: 80px 50px;
+            background: #f9fafb;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 42px;
+            margin-bottom: 20px;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            font-size: 18px;
+            color: #666;
+            max-width: 800px;
+            margin: 0 auto 60px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .feature-card.blue { background: #dbeafe; }
+        .feature-card.green { background: #d1fae5; }
+        .feature-card.purple { background: #e9d5ff; }
+        .feature-card.yellow { background: #fef3c7; }
+        .feature-card.pink { background: #fce7f3; }
+        .feature-card.light-blue { background: #dbeafe; }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: white;
+        }
+
+        .icon-blue { background: #3b82f6; }
+        .icon-green { background: #22c55e; }
+        .icon-purple { background: #a855f7; }
+        .icon-yellow { background: #d97706; }
+        .icon-pink { background: #ec4899; }
+        .icon-star { background: #6366f1; }
+
+        .feature-title {
+            font-size: 24px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .feature-description {
+            font-size: 16px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        /* Grade Levels Section */
+        .grade-levels {
+            padding: 80px 50px;
+            background: white;
+        }
+
+        .grades-container {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .grade-badge {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+
+        .grade-badge:hover {
+            transform: scale(1.1);
+        }
+
+        .grade-pink { background: #ec4899; }
+        .grade-purple { background: #a855f7; }
+        .grade-rose { background: #f43f5e; }
+        .grade-blue { background: #3b82f6; }
+        .grade-sky { background: #0ea5e9; }
+        .grade-indigo { background: #6366f1; }
+        .grade-violet { background: #8b5cf6; }
+
+        /* Mission Section */
+        .mission {
+            padding: 80px 50px;
+            background: linear-gradient(135deg, #5b4cdb 0%, #7c3aed 100%);
+            color: white;
+            text-align: center;
+        }
+
+        .mission h2 {
+            font-size: 48px;
+            margin-bottom: 30px;
+        }
+
+        .mission-description {
+            font-size: 20px;
+            max-width: 1000px;
+            margin: 0 auto 60px;
+            line-height: 1.8;
+        }
+
+        .mission-stats {
+            display: flex;
+            justify-content: center;
+            gap: 80px;
+            flex-wrap: wrap;
+        }
+
+        .mission-stat {
+            text-align: center;
+        }
+
+        .mission-stat-number {
+            font-size: 56px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .mission-stat-label {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        /* Footer */
+        footer {
+            background: #1f2937;
+            color: white;
+            padding: 60px 50px 30px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 60px;
+            max-width: 1200px;
+            margin: 0 auto 40px;
+        }
+
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .footer-description {
+            color: #9ca3af;
+            line-height: 1.6;
+        }
+
+        .footer-section h3 {
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            color: #9ca3af;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        .contact-info p {
+            color: #9ca3af;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 36px; }
+            .stats { flex-direction: column; gap: 20px; }
+            .features-grid { grid-template-columns: 1fr; }
+            .footer-content { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="logo">
+            <div class="logo-icon">🎓</div>
+            <span>Saksham</span>
+        </div>
+        <div class="nav-buttons">
+    <button class="btn btn-admin" onclick="window.location.href='adminTeacherlogin.html'">Admin Login</button>
+    <button class="btn btn-teacher" onclick="window.location.href='adminTeacherlogin.html#teacher'">Teacher Login</button>
+</div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>Empowering Underprivileged Students</h1>
+        <p>A comprehensive education management system dedicated to providing quality education for students from LKG to Standard 5, managed by qualified teachers and administrators.</p>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-number">500+</div>
+                <div class="stat-label">Students Enrolled</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📖</div>
+                <div class="stat-number">25+</div>
+                <div class="stat-label">Qualified Teachers</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🏆</div>
+                <div class="stat-number">7</div>
+                <div class="stat-label">Grade Levels</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Education System -->
+    <section class="education-system">
+        <h2 class="section-title">Our Education System</h2>
+        <p class="section-subtitle">Comprehensive management platform designed specifically for underprivileged students' educational needs</p>
+        
+        <div class="features-grid">
+            <div class="feature-card blue">
+                <div class="feature-icon icon-blue">👥</div>
+                <h3 class="feature-title">Student Management</h3>
+                <p class="feature-description">Complete student records and progress tracking from LKG to Standard 5</p>
+            </div>
+            
+            <div class="feature-card green">
+                <div class="feature-icon icon-green">🎓</div>
+                <h3 class="feature-title">Teacher Portal</h3>
+                <p class="feature-description">Qualified teachers with Bachelor's and Master's degrees managing education</p>
+            </div>
+            
+            <div class="feature-card purple">
+                <div class="feature-icon icon-purple">📊</div>
+                <h3 class="feature-title">Progress Tracking</h3>
+                <p class="feature-description">Real-time progress updates and attendance management by teachers</p>
+            </div>
+            
+            <div class="feature-card yellow">
+                <div class="feature-icon icon-yellow">🏅</div>
+                <h3 class="feature-title">Subject Allocation</h3>
+                <p class="feature-description">Teachers select subjects and time slots based on their expertise</p>
+            </div>
+            
+            <div class="feature-card pink">
+                <div class="feature-icon icon-pink">❤️</div>
+                <h3 class="feature-title">Admin Control</h3>
+                <p class="feature-description">Complete administrative control over teacher selection and student allocation</p>
+            </div>
+            
+            <div class="feature-card light-blue">
+                <div class="feature-icon icon-star">⭐</div>
+                <h3 class="feature-title">Quality Education</h3>
+                <p class="feature-description">Ensuring quality education access for underprivileged children</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Grade Levels -->
+    <section class="grade-levels">
+        <h2 class="section-title">Grade Levels We Serve</h2>
+        <p class="section-subtitle">Comprehensive education from early childhood to primary school</p>
+        
+        <div class="grades-container">
+            <div class="grade-badge grade-pink">LKG</div>
+            <div class="grade-badge grade-purple">UKG</div>
+            <div class="grade-badge grade-rose">Nursery</div>
+            <div class="grade-badge grade-blue">Std 1</div>
+            <div class="grade-badge grade-sky">Std 2</div>
+            <div class="grade-badge grade-indigo">Std 3</div>
+            <div class="grade-badge grade-violet">Std 4</div>
+        </div>
+    </section>
+
+    <!-- Mission -->
+    <section class="mission">
+        <h2>Our Mission</h2>
+        <p class="mission-description">To provide quality education and equal opportunities to underprivileged children, ensuring they receive the foundation they need for a brighter future. Our dedicated teachers and comprehensive management system work together to create an environment where every child can thrive and reach their full potential.</p>
+        
+        <div class="mission-stats">
+            <div class="mission-stat">
+                <div class="mission-stat-number">100%</div>
+                <div class="mission-stat-label">Dedicated to Education</div>
+            </div>
+            <div class="mission-stat">
+                <div class="mission-stat-number">24/7</div>
+                <div class="mission-stat-label">System Availability</div>
+            </div>
+            <div class="mission-stat">
+                <div class="mission-stat-number">∞</div>
+                <div class="mission-stat-label">Opportunities Created</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div>
+                <div class="footer-logo">
+                    <div class="logo-icon">🎓</div>
+                    <span>Saksham</span>
+                </div>
+                <p class="footer-description">Empowering underprivileged students with quality education and comprehensive management systems.</p>
+            </div>
+            
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul class="footer-links">
+                    <li><a href="#admin">Admin Portal</a></li>
+                    <li><a href="adminteacherlogin.html#teacher">Teacher Portal</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <div class="contact-info">
+                    <p>Email: info@saksham.edu</p>
+                    <p>Phone: +91 7558694500</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

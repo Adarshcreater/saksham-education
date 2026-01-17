@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher-Student Allocation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+            padding: 30px;
+        }
+
+        /* Page Header */
+        .page-header {
+            margin-bottom: 40px;
+        }
+
+        .page-title {
+            font-size: 32px;
+            font-weight: bold;
+            color: #000;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            font-size: 15px;
+            color: #6b7280;
+        }
+
+        /* Stats Cards */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .stat-icon.blue { background: #dbeafe; }
+        .stat-icon.green { background: #d1fae5; }
+        .stat-icon.yellow { background: #fef3c7; }
+        .stat-icon.purple { background: #e9d5ff; }
+
+        .stat-info h3 {
+            font-size: 13px;
+            color: #6b7280;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .stat-info .number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #000;
+        }
+
+        /* Two Column Layout */
+        .allocation-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .section {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #000;
+            margin-bottom: 25px;
+        }
+
+        /* Teacher Cards */
+        .teacher-card {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .teacher-card:hover {
+            border-color: #5b4cdb;
+            box-shadow: 0 2px 8px rgba(91, 76, 219, 0.15);
+        }
+
+        .teacher-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .teacher-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #000;
+        }
+
+        .student-count {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .teacher-details {
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 6px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: #5b4cdb;
+            border-radius: 10px;
+            transition: width 0.3s;
+        }
+
+        /* Student Cards */
+        .student-card {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 18px 20px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .student-card:hover {
+            border-color: #5b4cdb;
+            background: white;
+        }
+
+        .student-info-left {
+            flex: 1;
+        }
+
+        .student-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #000;
+            margin-bottom: 4px;
+        }
+
+        .student-standard {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+        }
+
+        .checkbox-wrapper input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            border: 2px solid #d1d5db;
+            border-radius: 4px;
+        }
+
+        /* Current Allocations Table */
+        .allocations-section {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .allocations-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .allocations-table thead {
+            background: #f9fafb;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .allocations-table th {
+            padding: 18px 20px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .allocations-table tbody tr {
+            border-bottom: 1px solid #f3f4f6;
+            transition: all 0.2s;
+        }
+
+        .allocations-table tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        .allocations-table tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        .allocations-table td {
+            padding: 20px;
+            font-size: 14px;
+            color: #1f2937;
+        }
+
+        .student-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .student-id {
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+        .standard-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            background: #dbeafe;
+            color: #1e40af;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .remove-btn {
+            color: #ef4444;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 5px;
+            transition: all 0.2s;
+        }
+
+        .remove-btn:hover {
+            background: #fef2f2;
+        }
+
+        @media (max-width: 1024px) {
+            .allocation-container {
+                grid-template-columns: 1fr;
+            }
+            .stats-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+            .allocations-section {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1 class="page-title">Teacher-Student Allocation</h1>
+        <p class="page-subtitle">Assign students to teachers based on availability and capacity</p>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-container">
+        <div class="stat-card">
+            <div class="stat-icon blue">👥</div>
+            <div class="stat-info">
+                <h3>Total Students</h3>
+                <div class="number">5</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon green">✓</div>
+            <div class="stat-info">
+                <h3>Allocated</h3>
+                <div class="number">3</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon yellow">⏱️</div>
+            <div class="stat-info">
+                <h3>Pending</h3>
+                <div class="number">2</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon purple">📚</div>
+            <div class="stat-info">
+                <h3>Active Teachers</h3>
+                <div class="number">3</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Allocation Container -->
+    <div class="allocation-container">
+        <!-- Available Teachers -->
+        <div class="section">
+            <h2 class="section-title">Available Teachers</h2>
+            
+            <div class="teacher-card" onclick="alert('Click to assign students to Dr. Priya Sharma')">
+                <div class="teacher-header">
+                    <span class="teacher-name">Dr. Priya Sharma</span>
+                    <span class="student-count">12/15<br>Students</span>
+                </div>
+                <div class="teacher-details">Subjects: Mathematics, Science</div>
+                <div class="teacher-details">Available: Monday, Tuesday, Wednesday</div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" style="width: 80%;"></div>
+                </div>
+            </div>
+
+            <div class="teacher-card" onclick="alert('Click to assign students to Prof. Rajesh Kumar')">
+                <div class="teacher-header">
+                    <span class="teacher-name">Prof. Rajesh Kumar</span>
+                    <span class="student-count">18/20<br>Students</span>
+                </div>
+                <div class="teacher-details">Subjects: English, Hindi</div>
+                <div class="teacher-details">Available: Tuesday, Thursday, Friday</div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" style="width: 90%;"></div>
+                </div>
+            </div>
+
+            <div class="teacher-card" onclick="alert('Click to assign students to Ms. Anita Patel')">
+                <div class="teacher-header">
+                    <span class="teacher-name">Ms. Anita Patel</span>
+                    <span class="student-count">8/12<br>Students</span>
+                </div>
+                <div class="teacher-details">Subjects: Art, Craft</div>
+                <div class="teacher-details">Available: Monday, Wednesday, Friday</div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" style="width: 67%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Unallocated Students -->
+        <div class="section">
+            <h2 class="section-title">Unallocated Students</h2>
+            
+            <div class="student-card">
+                <div class="student-info-left">
+                    <div class="student-name">Arjun Singh</div>
+                    <div class="student-standard">Standard: 1st</div>
+                </div>
+                <div class="checkbox-wrapper">
+                    <input type="checkbox" onclick="toggleStudent(this, 'Arjun Singh')">
+                </div>
+            </div>
+
+            <div class="student-card">
+                <div class="student-info-left">
+                    <div class="student-name">Ananya Gupta</div>
+                    <div class="student-standard">Standard: 2nd</div>
+                </div>
+                <div class="checkbox-wrapper">
+                    <input type="checkbox" onclick="toggleStudent(this, 'Ananya Gupta')">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Current Allocations -->
+    <div class="allocations-section">
+        <h2 class="section-title">Current Allocations</h2>
+        
+        <table class="allocations-table">
+            <thead>
+                <tr>
+                    <th>STUDENT</th>
+                    <th>STANDARD</th>
+                    <th>TEACHER</th>
+                    <th>SUBJECTS</th>
+                    <th>ACTIONS</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        <div class="student-cell">
+                            <span class="student-name">Aarav Sharma</span>
+                            <span class="student-id">ID: STU001</span>
+                        </div>
+                    </td>
+                    <td><span class="standard-badge">LKG</span></td>
+                    <td>Dr. Priya Sharma</td>
+                    <td>Mathematics, Science</td>
+                    <td>
+                        <button class="remove-btn" onclick="removeAllocation('Aarav Sharma')">Remove</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="student-cell">
+                            <span class="student-name">Kavya Patel</span>
+                            <span class="student-id">ID: STU002</span>
+                        </div>
+                    </td>
+                    <td><span class="standard-badge">UKG</span></td>
+                    <td>Prof. Rajesh Kumar</td>
+                    <td>English, Hindi</td>
+                    <td>
+                        <button class="remove-btn" onclick="removeAllocation('Kavya Patel')">Remove</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="student-cell">
+                            <span class="student-name">Rohan Kumar</span>
+                            <span class="student-id">ID: STU005</span>
+                        </div>
+                    </td>
+                    <td><span class="standard-badge">3rd</span></td>
+                    <td>Ms. Anita Patel</td>
+                    <td>Art, Craft</td>
+                    <td>
+                        <button class="remove-btn" onclick="removeAllocation('Rohan Kumar')">Remove</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+
+        
+    const API_BASE = '/api';
+
+    function showLoader() {
+        if (!document.getElementById('globalLoader')) {
+            const loader = document.createElement('div');
+            loader.id = 'globalLoader';
+            loader.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:9999;';
+            loader.innerHTML = '<div style="background:white;padding:30px;border-radius:12px;">Loading...</div>';
+            document.body.appendChild(loader);
+        }
+        document.getElementById('globalLoader').style.display = 'flex';
+    }
+
+    function hideLoader() {
+        const loader = document.getElementById('globalLoader');
+        if (loader) loader.style.display = 'none';
+    }
+
+    async function loadAllocations() {
+        showLoader();
+        try {
+            const response = await fetch(`${API_BASE}/allocations`, {
+                credentials: 'include'
+            });
+
+            if (!response.ok) throw new Error('Failed to load allocations');
+
+            const data = await response.json();
+            renderTeachers(data.teachers);
+            renderUnallocatedStudents(data.unallocatedStudents);
+            renderAllocationsTable(data.allocations);
+            updateStats(data.stats);
+            
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Failed to load allocation data');
+        } finally {
+            hideLoader();
+        }
+    }
+
+    function renderTeachers(teachers) {
+        const container = document.querySelector('.section:first-of-type');
+        const teacherCards = container.querySelectorAll('.teacher-card');
+        
+        // This is simplified - adjust based on your actual structure
+        teachers.forEach((teacher, index) => {
+            if (teacherCards[index]) {
+                teacherCards[index].querySelector('.teacher-name').textContent = teacher.name;
+                teacherCards[index].querySelector('.student-count').textContent = 
+                    `${teacher.currentStudents}/${teacher.maxStudents}\nStudents`;
+                const progress = (teacher.currentStudents / teacher.maxStudents) * 100;
+                teacherCards[index].querySelector('.progress-bar').style.width = `${progress}%`;
+            }
+        });
+    }
+
+    function renderUnallocatedStudents(students) {
+        const container = document.querySelectorAll('.section')[1];
+        const studentsHtml = students.map(student => `
+            <div class="student-card">
+                <div class="student-info-left">
+                    <div class="student-name">${student.name}</div>
+                    <div class="student-standard">Standard: ${student.standard}</div>
+                </div>
+                <div class="checkbox-wrapper">
+                    <input type="checkbox" onclick="toggleStudent(this, '${student.id}', '${student.name}')">
+                </div>
+            </div>
+        `).join('');
+        
+        // Update the student list (adjust selector as needed)
+        const studentList = container.querySelector('.student-list') || container;
+        if (studentList) {
+            studentList.innerHTML = studentsHtml;
+        }
+    }
+
+    function renderAllocationsTable(allocations) {
+        const tbody = document.querySelector('.allocations-table tbody');
+        
+        if (!allocations || allocations.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:40px;">No allocations yet</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = allocations.map(allocation => `
+            <tr data-allocation-id="${allocation.id}">
+                <td>
+                    <div class="student-cell">
+                        <span class="student-name">${allocation.studentName}</span>
+                        <span class="student-id">ID: ${allocation.studentId}</span>
+                    </div>
+                </td>
+                <td><span class="standard-badge">${allocation.standard}</span></td>
+                <td>${allocation.teacherName}</td>
+                <td>${allocation.subjects}</td>
+                <td>
+                    <button class="remove-btn" onclick="removeAllocation('${allocation.id}', '${allocation.studentName}')">Remove</button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function updateStats(stats) {
+        document.querySelectorAll('.stat-card .number').forEach((el, index) => {
+            const values = [stats.totalStudents, stats.allocated, stats.pending, stats.activeTeachers];
+            if (values[index] !== undefined) {
+                el.textContent = values[index];
+            }
+        });
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', loadAllocations);
+
+    // Keep existing toggle and remove functions...
+
+        // Toggle student selection
+       let selectedStudents = [];
+
+    function toggleStudent(checkbox, studentId, studentName) {
+        if (checkbox.checked) {
+            selectedStudents.push({ id: studentId, name: studentName });
+            console.log(`Selected: ${studentName}`);
+        } else {
+            selectedStudents = selectedStudents.filter(s => s.id !== studentId);
+            console.log(`Deselected: ${studentName}`);
+        }
+    }
+
+    async function assignStudentsToTeacher(teacherId, teacherName) {
+        if (selectedStudents.length === 0) {
+            alert('Please select at least one student first');
+            return;
+        }
+
+        if (!confirm(`Assign ${selectedStudents.length} student(s) to ${teacherName}?`)) {
+            return;
+        }
+
+        showLoader();
+        try {
+            const response = await fetch(`${API_BASE}/allocations`, {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    teacherId: teacherId,
+                    studentIds: selectedStudents.map(s => s.id)
+                })
+            });
+
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.message || 'Failed to assign students');
+            }
+
+            alert('Students assigned successfully!');
+            selectedStudents = [];
+            await loadAllocations();
+            
+        } catch (error) {
+            console.error('Error:', error);
+            alert(error.message || 'Failed to assign students');
+        } finally {
+            hideLoader();
+        }
+    }
+
+    async function removeAllocation(allocationId, studentName) {
+        if (!confirm(`Remove allocation for ${studentName}?`)) {
+            return;
+        }
+
+        showLoader();
+        try {
+            const response = await fetch(`${API_BASE}/allocations/${allocationId}`, {
+                method: 'DELETE',
+                credentials: 'include'
+            });
+
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.message || 'Failed to remove allocation');
+            }
+
+            alert(`${studentName} has been unallocated`);
+            await loadAllocations();
+            
+        } catch (error) {
+            console.error('Error:', error);
+            alert(error.message || 'Failed to remove allocation');
+        } finally {
+            hideLoader();
+        }
+    }
+</script>
+</body>
+</html>

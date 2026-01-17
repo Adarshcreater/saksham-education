@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schedule Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 600;
+        }
+
+        .plan-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .plan-btn:hover {
+            background: #f9fafb;
+            border-color: #d1d5db;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+
+        .schedule-section {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .week-selector {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .week-nav {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-btn {
+            width: 32px;
+            height: 32px;
+            border: 1px solid #e5e7eb;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover {
+            background: #f9fafb;
+            border-color: #d1d5db;
+        }
+
+        .week-label {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .week-offset {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .day-btn {
+            padding: 12px;
+            border: 1px solid #e5e7eb;
+            background: white;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .day-btn:hover {
+            border-color: #14b8a6;
+        }
+
+        .day-btn.selected {
+            background: #d1fae5;
+            border-color: #14b8a6;
+            color: #065f46;
+        }
+
+        .day-btn.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 4px;
+            right: 6px;
+            font-size: 12px;
+            color: #14b8a6;
+        }
+
+        .time-slots-section {
+            margin-top: 30px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #374151;
+        }
+
+        .time-slot {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: #f9fafb;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .time-input {
+            padding: 8px 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            font-size: 14px;
+            width: 100px;
+        }
+
+        .time-separator {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .remove-btn {
+            margin-left: auto;
+            padding: 6px 14px;
+            background: white;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .remove-btn:hover {
+            background: #fef2f2;
+            border-color: #fca5a5;
+        }
+
+        .add-slot-btn {
+            padding: 10px 20px;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .add-slot-btn:hover {
+            background: #f9fafb;
+            border-color: #d1d5db;
+        }
+
+        .summary-section {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .summary-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .summary-label {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .summary-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #111;
+        }
+
+        .summary-note {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.5;
+            margin: 20px 0;
+            padding: 15px;
+            background: #f9fafb;
+            border-radius: 8px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #14b8a6;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-primary:hover {
+            background: #0d9488;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #666;
+            border: 1px solid #e5e7eb;
+        }
+
+        .btn-secondary:hover {
+            background: #f9fafb;
+        }
+
+        .clock-icon {
+            width: 18px;
+            height: 18px;
+            color: #666;
+        }
+
+        <style>
+.schedule-display {
+    padding: 20px;
+}
+
+.schedule-display h2 {
+    color: #14b8a6;
+    margin-bottom: 20px;
+}
+
+.day-schedule {
+    background: #f9fafb;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.day-schedule h3 {
+    color: #374151;
+    margin-bottom: 15px;
+    font-size: 20px;
+}
+
+.slots {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 15px;
+}
+
+.slot-card {
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid #14b8a6;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.slot-time {
+    font-weight: 600;
+    color: #14b8a6;
+    margin-bottom: 8px;
+}
+
+.slot-subject {
+    font-size: 16px;
+    color: #1f2937;
+    margin-bottom: 5px;
+}
+
+.slot-class {
+    font-size: 14px;
+    color: #6b7280;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+}
+
+.empty-state h2 {
+    color: #6b7280;
+    margin-bottom: 15px;
+}
+
+.empty-state p {
+    color: #9ca3af;
+    margin-bottom: 25px;
+}
+</style>
+    </style>
+</head>
+<body>
+    <div class="container">
+<div class="header">
+    <h1>Schedule Management</h1>
+    <div style="display: flex; gap: 10px;">
+        <button class="plan-btn" onclick="saveCurrentSchedule()">
+            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path>
+            </svg>
+            💾 Save Schedule
+        </button>
+        <button class="plan-btn" style="background: #ef4444;" onclick="deleteSchedule()">
+            🗑️ Delete
+        </button>
+        <a href="teacherDashboard.html" class="plan-btn" style="background: #6b7280; text-decoration: none;">
+            ← Back
+        </a>
+    </div>
+</div>
+
+        <div class="content-card">
+            <div id="scheduleContainer" style="background: #f0fdf4; padding: 20px; border-radius: 12px; margin-bottom: 20px; display: none;">
+                    Loading schedule...
+                </div>
+            </div>
+        </div>
+
+        <div class="content-grid">
+            <div class="schedule-section">
+                <div class="week-selector">
+                    <div class="week-nav">
+                        <button class="nav-btn" onclick="changeWeek(-1)">‹</button>
+                        <span class="week-label">This Week</span>
+                        <button class="nav-btn" onclick="changeWeek(1)">›</button>
+                    </div>
+                    <span class="week-offset">Week offset: <span id="weekOffset">0</span></span>
+                </div>
+
+                <div class="days-grid">
+                    <button class="day-btn selected" onclick="toggleDay(this)">Mon</button>
+                    <button class="day-btn" onclick="toggleDay(this)">Tue</button>
+                    <button class="day-btn selected" onclick="toggleDay(this)">Wed</button>
+                    <button class="day-btn" onclick="toggleDay(this)">Thu</button>
+                    <button class="day-btn selected" onclick="toggleDay(this)">Fri</button>
+                    <button class="day-btn" onclick="toggleDay(this)">Sat</button>
+                    <button class="day-btn" onclick="toggleDay(this)">Sun</button>
+                </div>
+
+                <div class="time-slots-section">
+                    <div class="section-title">
+                        <svg class="clock-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        Time Slots
+                    </div>
+
+                    <div id="timeSlotsContainer">
+                        <div class="time-slot">
+                            <input type="time" class="time-input" value="09:00">
+                            <span class="time-separator">to</span>
+                            <input type="time" class="time-input" value="11:00">
+                            <button class="remove-btn" onclick="removeSlot(this)">Remove</button>
+                        </div>
+
+                        <div class="time-slot">
+                            <input type="time" class="time-input" value="14:00">
+                            <span class="time-separator">to</span>
+                            <input type="time" class="time-input" value="16:00">
+                            <button class="remove-btn" onclick="removeSlot(this)">Remove</button>
+                        </div>
+                    </div>
+
+                    <button class="add-slot-btn" onclick="addSlot()">Add Slot</button>
+                </div>
+            </div>
+
+            <div class="summary-section">
+                <h2 class="summary-title">Summary</h2>
+
+                <div class="summary-item">
+                    <span class="summary-label">Days Selected</span>
+                    <span class="summary-value" id="daysSelected">3</span>
+                </div>
+
+                <div class="summary-item">
+                    <span class="summary-label">Slots per Day</span>
+                    <span class="summary-value" id="slotsPerDay">2</span>
+                </div>
+
+                <div class="summary-note">
+                    You can update this anytime. Admins see your availability for allocation.
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="saveAvailability()">Save Availability</button>
+                    <button class="btn btn-secondary" onclick="resetSchedule()">Reset</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+const API_BASE = '/api';
+let currentSchedule = null;
+let weekOffset = 0;
+let selectedDays = [];
+let timeSlots = [];
+
+// Loader functions
+function showLoader() {
+    if (!document.getElementById('globalLoader')) {
+        const loader = document.createElement('div');
+        loader.id = 'globalLoader';
+        loader.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:9999;';
+        loader.innerHTML = '<div style="background:white;padding:30px;border-radius:12px;"><div style="border:4px solid #f3f4f6;border-top:4px solid #14b8a6;border-radius:50%;width:40px;height:40px;animation:spin 1s linear infinite;margin:0 auto 15px;"></div><div>Loading...</div></div>';
+        const style = document.createElement('style');
+        style.textContent = '@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }';
+        document.head.appendChild(style);
+        document.body.appendChild(loader);
+    }
+    document.getElementById('globalLoader').style.display = 'flex';
+}
+
+function hideLoader() {
+    const loader = document.getElementById('globalLoader');
+    if (loader) loader.style.display = 'none';
+}
+
+// ============================================
+// LOAD SCHEDULE FROM DATABASE
+// ============================================
+async function loadTeacherSchedule() {
+    showLoader();
+    try {
+        const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+        
+        console.log('📅 Loading teacher schedule...');
+        
+        const response = await fetch(`${API_BASE}/teacher-schedules`, {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            credentials: 'include'
+        });
+
+        if (!response.ok) {
+            throw new Error(`Failed to load schedule (${response.status})`);
+        }
+
+        const data = await response.json();
+        console.log('✅ Schedule loaded:', data);
+
+        currentSchedule = data.schedule;
+
+        if (currentSchedule) {
+            // Populate UI with loaded data
+            weekOffset = currentSchedule.week_offset || 0;
+            selectedDays = currentSchedule.selected_days || [];
+            timeSlots = currentSchedule.time_slots || [];
+            
+            // Update week offset display
+            document.getElementById('weekOffset').textContent = weekOffset;
+            
+            // Update selected days in UI
+            updateDaysUI();
+            
+            // Display loaded schedule
+            displayLoadedSchedule(currentSchedule);
+            
+            console.log('✅ Schedule populated in UI');
+        } else {
+            console.log('ℹ️ No existing schedule found');
+        }
+
+    } catch (error) {
+        console.error('❌ Error loading schedule:', error);
+        // Don't show alert on load - just log it
+        console.log('No existing schedule or error loading');
+    } finally {
+        hideLoader();
+    }
+}
+
+// ============================================
+// DISPLAY LOADED SCHEDULE
+// ============================================
+function displayLoadedSchedule(schedule) {
+    const container = document.getElementById('scheduleContainer');
+    
+    if (!schedule || !schedule.time_slots || schedule.time_slots.length === 0) {
+        container.style.display = 'none';
+        return;
+    }
+    
+    container.style.display = 'block';
+    
+    let html = '<h3 style="color: #059669; margin-bottom: 15px;">📅 Current Saved Schedule</h3>';
+    
+    schedule.time_slots.forEach(daySchedule => {
+        html += `<div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px;">`;
+        html += `<h4 style="color: #374151; margin-bottom: 10px;">${daySchedule.day}</h4>`;
+        html += `<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px;">`;
+        
+        daySchedule.slots.forEach(slot => {
+            html += `
+                <div style="background: #f9fafb; padding: 12px; border-radius: 6px; border-left: 3px solid #14b8a6;">
+                    <div style="font-weight: 600; color: #14b8a6; font-size: 14px;">⏰ ${slot.time}</div>
+                    <div style="color: #1f2937; margin-top: 5px;">📚 ${slot.subject}</div>
+                    <div style="color: #6b7280; font-size: 13px;">🎓 Std ${slot.standard} - Sec ${slot.section}</div>
+                </div>
+            `;
+        });
+        
+        html += `</div></div>`;
+    });
+    
+    container.innerHTML = html;
+}
+
+// ============================================
+// UPDATE DAYS UI BASED ON LOADED DATA
+// ============================================
+function updateDaysUI() {
+    const dayButtons = document.querySelectorAll('.day-btn');
+    const dayMap = {
+        'Mon': 'Monday',
+        'Tue': 'Tuesday',
+        'Wed': 'Wednesday',
+        'Thu': 'Thursday',
+        'Fri': 'Friday',
+        'Sat': 'Saturday',
+        'Sun': 'Sunday'
+    };
+    
+    dayButtons.forEach(btn => {
+        const fullDay = dayMap[btn.textContent];
+        if (selectedDays.includes(fullDay)) {
+            btn.classList.add('selected');
+        } else {
+            btn.classList.remove('selected');
+        }
+    });
+}
+
+// ============================================
+// SAVE CURRENT SCHEDULE
+// ============================================
+async function saveCurrentSchedule() {
+    // Collect data from UI
+    const dayButtons = document.querySelectorAll('.day-btn.selected');
+    const days = Array.from(dayButtons).map(btn => {
+        const dayMap = {
+            'Mon': 'Monday', 'Tue': 'Tuesday', 'Wed': 'Wednesday',
+            'Thu': 'Thursday', 'Fri': 'Friday', 'Sat': 'Saturday', 'Sun': 'Sunday'
+        };
+        return dayMap[btn.textContent];
+    });
+    
+    // Collect time slots from your UI
+    // This depends on your time slots structure - adjust as needed
+    const collectedTimeSlots = collectTimeSlotsFromUI();
+    
+    const scheduleData = {
+        week_offset: weekOffset,
+        selected_days: days,
+        time_slots: collectedTimeSlots
+    };
+    
+    console.log('💾 Saving schedule:', scheduleData);
+    
+    showLoader();
+    try {
+        const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+        
+        const response = await fetch(`${API_BASE}/teacher-schedules`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            credentials: 'include',
+            body: JSON.stringify(scheduleData)
+        });
+
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.message || 'Failed to save schedule');
+        }
+
+        const result = await response.json();
+        console.log('✅ Schedule saved:', result);
+        alert('✅ ' + (result.message || 'Schedule saved successfully!'));
+        
+        // Reload to show saved data
+        await loadTeacherSchedule();
+
+    } catch (error) {
+        console.error('❌ Error saving schedule:', error);
+        alert('❌ Failed to save schedule: ' + error.message);
+    } finally {
+        hideLoader();
+    }
+}
+
+// ============================================
+// COLLECT TIME SLOTS FROM UI
+// ============================================
+function collectTimeSlotsFromUI() {
+    // This function needs to be customized based on your time slots UI
+    // For now, return a sample structure
+    
+    // Example: If you have time slot inputs, collect them here
+    const slots = [];
+    
+    // Check if you have existing timeSlots to use as template
+    if (timeSlots && timeSlots.length > 0) {
+        return timeSlots;
+    }
+    
+    // Or collect from your UI elements
+    // TODO: Implement based on your actual time slot UI structure
+    
+    return slots;
+}
+
+// ============================================
+// DELETE SCHEDULE
+// ============================================
+async function deleteSchedule() {
+    if (!confirm('⚠️ Are you sure you want to delete your entire schedule?')) {
+        return;
+    }
+
+    showLoader();
+    try {
+        const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+        
+        console.log('🗑️ Deleting schedule...');
+        
+        const response = await fetch(`${API_BASE}/teacher-schedules`, {
+            method: 'DELETE',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            credentials: 'include'
+        });
+
+        if (!response.ok) {
+            throw new Error('Failed to delete schedule');
+        }
+
+        const result = await response.json();
+        console.log('✅ Schedule deleted:', result);
+        alert('✅ ' + (result.message || 'Schedule deleted successfully!'));
+        
+        // Clear UI
+        currentSchedule = null;
+        document.getElementById('scheduleContainer').style.display = 'none';
+        
+        // Reset days
+        document.querySelectorAll('.day-btn').forEach(btn => btn.classList.remove('selected'));
+
+    } catch (error) {
+        console.error('❌ Error deleting schedule:', error);
+        alert('❌ Failed to delete schedule: ' + error.message);
+    } finally {
+        hideLoader();
+    }
+}
+
+// ============================================
+// YOUR EXISTING FUNCTIONS (Keep these)
+// ============================================
+function changeWeek(direction) {
+    weekOffset += direction;
+    document.getElementById('weekOffset').textContent = weekOffset;
+}
+
+function toggleDay(btn) {
+    btn.classList.toggle('selected');
+}
+
+// ============================================
+// INITIALIZE ON PAGE LOAD
+// ============================================
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('🚀 Page loaded, fetching schedule...');
+    loadTeacherSchedule();
+});
+</script>
+</body>
+</html>

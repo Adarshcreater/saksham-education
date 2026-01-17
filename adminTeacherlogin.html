@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Saksham</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            max-width: 900px;
+            width: 100%;
+            display: flex;
+        }
+
+        .login-left {
+            flex: 1;
+            background: linear-gradient(135deg, #5b4cdb 0%, #7c3aed 100%);
+            padding: 60px 40px;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+        }
+
+        .login-left h2 {
+            font-size: 36px;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .login-left p {
+            font-size: 16px;
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+
+        .login-right {
+            flex: 1;
+            padding: 60px 40px;
+        }
+
+        .role-selector {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .role-btn {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            background: white;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .role-btn:hover {
+            border-color: #5b4cdb;
+            transform: translateY(-2px);
+        }
+
+        .role-btn.active {
+            background: #5b4cdb;
+            color: white;
+            border-color: #5b4cdb;
+        }
+
+        .role-btn.admin-btn.active {
+            background: #5b4cdb;
+        }
+
+        .role-btn.teacher-btn.active {
+            background: #22c55e;
+        }
+
+        .login-form h3 {
+            font-size: 28px;
+            margin-bottom: 30px;
+            color: #1f2937;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #374151;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 20px;
+            color: #9ca3af;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #5b4cdb;
+        }
+
+        .forgot-password {
+            text-align: right;
+            margin-bottom: 25px;
+            display: none; /* Hidden by default */
+        }
+
+        .forgot-password.show {
+            display: block;
+        }
+
+        .forgot-password a {
+            color: #5b4cdb;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .forgot-password a:hover {
+            text-decoration: underline;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .login-btn.admin {
+            background: #5b4cdb;
+        }
+
+        .login-btn.teacher {
+            background: #22c55e;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .back-home {
+            text-align: center;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .back-home a {
+            color: #6b7280;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .back-home a:hover {
+            color: #5b4cdb;
+        }
+
+        #signupLink {
+            color: #22c55e;
+            font-weight: 600;
+            display: none;
+        }
+
+        #signupLink:hover {
+            color: #16a34a;
+        }
+
+        .error-message {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .login-container {
+                flex-direction: column;
+            }
+
+            .login-left {
+                padding: 40px 30px;
+            }
+
+            .login-right {
+                padding: 40px 30px;
+            }
+
+            .login-left h2 {
+                font-size: 28px;
+            }
+
+            .back-home {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-left">
+            <div class="logo">
+                <div class="logo-icon">🎓</div>
+                <span>Saksham</span>
+            </div>
+            <h2>Welcome Back!</h2>
+            <p>Access your dashboard to manage students, track progress, and contribute to empowering underprivileged children through quality education.</p>
+        </div>
+
+        <div class="login-right">
+            <div class="role-selector">
+                <button class="role-btn admin-btn active" onclick="selectRole('admin')">
+                    👨‍💼 Admin
+                </button>
+                <button class="role-btn teacher-btn" onclick="selectRole('teacher')">
+                    👨‍🏫 Teacher
+                </button>
+            </div>
+
+            <form class="login-form" id="loginForm" onsubmit="handleLogin(event)">
+                <h3 id="formTitle">Admin Login</h3>
+                
+                <div class="error-message" id="errorMessage">
+                    Invalid username or password
+                </div>
+
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">👤</span>
+                        <input type="text" id="username" name="username" placeholder="Enter your username" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">🔒</span>
+                        <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                    </div>
+                </div>
+
+                <div class="forgot-password" id="forgotPasswordSection">
+                    <a href="forgotPassword.html">Forgot Password?</a>
+                </div>
+
+                <button type="submit" class="login-btn admin" id="loginBtn">
+                    Login as Admin
+                </button>
+
+                <div class="back-home">
+                    <a href="newTeachersLogin.html" id="signupLink">New teacher? Sign up →</a>
+                    <a href="index.html">← Back to Home</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentRole = 'admin';
+
+        // Check if URL has #teacher hash and switch to teacher login
+        window.addEventListener('DOMContentLoaded', function() {
+            if (window.location.hash === '#teacher') {
+                selectRole('teacher');
+            }
+        });
+
+        function selectRole(role) {
+            currentRole = role;
+            const adminBtn = document.querySelector('.admin-btn');
+            const teacherBtn = document.querySelector('.teacher-btn');
+            const formTitle = document.getElementById('formTitle');
+            const loginBtn = document.getElementById('loginBtn');
+            const signupLink = document.getElementById('signupLink');
+            const forgotPasswordSection = document.getElementById('forgotPasswordSection');
+
+            if (role === 'admin') {
+                adminBtn.classList.add('active');
+                teacherBtn.classList.remove('active');
+                formTitle.textContent = 'Admin Login';
+                loginBtn.textContent = 'Login as Admin';
+                loginBtn.className = 'login-btn admin';
+                signupLink.style.display = 'none'; // Hide signup link for admin
+                forgotPasswordSection.classList.remove('show'); // Hide forgot password for admin
+            } else {
+                teacherBtn.classList.add('active');
+                adminBtn.classList.remove('active');
+                formTitle.textContent = 'Teacher Login';
+                loginBtn.textContent = 'Login as Teacher';
+                loginBtn.className = 'login-btn teacher';
+                signupLink.style.display = 'block'; // Show signup link for teacher
+                forgotPasswordSection.classList.add('show'); // Show forgot password for teacher
+            }
+
+            // Hide error message when switching roles
+            document.getElementById('errorMessage').classList.remove('show');
+        }
+
+      async function handleLogin(event) {
+    event.preventDefault();
+    
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+    const errorMessage = document.getElementById('errorMessage');
+    const loginBtn = event.target.querySelector('.login-btn');
+    
+    // Hide previous errors
+    errorMessage.classList.remove('show');
+    
+    // Disable button during submission
+    loginBtn.disabled = true;
+    const originalText = loginBtn.textContent;
+    loginBtn.textContent = 'Logging in...';
+
+    try {
+        const response = await fetch('/api/auth/login', {
+            method: 'POST',
+            credentials: 'include',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                username: username,
+                password: password,
+                role: currentRole
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || 'Invalid username or password');
+        }
+
+        // Success - redirect based on role
+        if (currentRole === 'admin') {
+            window.location.href = 'adminDashboard.html';
+        } else {
+            window.location.href = 'teachersdashboard.html';
+        }
+
+    } catch (error) {
+        console.error('Login error:', error);
+        errorMessage.textContent = error.message;
+        errorMessage.classList.add('show');
+        
+        // Re-enable button
+        loginBtn.disabled = false;
+        loginBtn.textContent = originalText;
+    }
+} 
+    </script>
+</body>
+</html>

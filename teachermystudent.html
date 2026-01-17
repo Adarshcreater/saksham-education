@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saksham - My Students</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+
+        .header {
+            background-color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: bold;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            color: #059669;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-link {
+            color: #666;
+            text-decoration: none;
+            font-size: 15px;
+            transition: color 0.3s;
+        }
+
+        .nav-link:hover {
+            color: #059669;
+        }
+
+        .search-filter-section {
+            background: white;
+            padding: 20px 40px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .left-section {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex: 1;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            max-width: 400px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            color: #999;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 10px 10px 40px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .filter-icon {
+            padding: 10px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            background: white;
+        }
+
+        .dropdown {
+            padding: 10px 15px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            background: white;
+        }
+
+        .mark-attendance-btn {
+            background: #059669;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .mark-attendance-btn:hover {
+            background: #047857;
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 40px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .add-student-btn {
+            background: #3b82f6;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .add-student-btn:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+        }
+
+        .students-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(600px, 1fr));
+            gap: 20px;
+        }
+
+        .student-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+        }
+
+        .student-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+            transform: translateY(-2px);
+        }
+
+        .student-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .student-id {
+            font-size: 13px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .student-name {
+            font-size: 20px;
+            font-weight: 600;
+            margin: 5px 0 8px 0;
+        }
+
+        .student-info {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .attendance-badge {
+            text-align: right;
+        }
+
+        .attendance-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .attendance-percentage {
+            font-size: 28px;
+            font-weight: bold;
+            color: #059669;
+        }
+
+        .attendance-status {
+            font-size: 13px;
+            font-weight: 500;
+            margin-top: 3px;
+        }
+
+        .status-very-good { color: #059669; }
+        .status-good { color: #eab308; }
+        .status-excellent { color: #3b82f6; }
+        .status-needs-improvement { color: #ef4444; }
+
+        .student-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #f3f4f6;
+        }
+
+        .action-link {
+            color: #3b82f6;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: color 0.3s;
+        }
+
+        .action-link:hover {
+            color: #2563eb;
+        }
+
+        .action-link.green {
+            color: #059669;
+        }
+
+        .action-link.green:hover {
+            color: #047857;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal {
+            background: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 30px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .modal-header h2 {
+            font-size: 22px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            color: #666;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .close-btn:hover {
+            background: #f3f4f6;
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+
+        .required {
+            color: #ef4444;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .modal-footer {
+            padding: 20px 30px;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 11px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-cancel {
+            background: white;
+            color: #666;
+            border: 1px solid #e5e7eb;
+        }
+
+        .btn-cancel:hover {
+            background: #f9fafb;
+        }
+
+        .btn-save {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-save:hover {
+            background: #2563eb;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .students-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            <svg class="logo-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+            </svg>
+            <span>Saksham - My Students</span>
+        </div>
+        <nav class="nav-links">
+            <a href="#" class="nav-link">Dashboard</a>
+            <a href="#" class="nav-link">Attendance</a>
+            <a href="#" class="nav-link">Progress</a>
+            <a href="#" class="nav-link">Schedule</a>
+            <a href="#" class="nav-link">Subjects</a>
+        </nav>
+    </div>
+
+    <div class="search-filter-section">
+        <div class="left-section">
+            <div class="search-box">
+                <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+                <input type="text" class="search-input" placeholder="Search by name or ID">
+            </div>
+            <button class="filter-icon">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
+                </svg>
+            </button>
+            <select class="dropdown">
+                <option>All Standards</option>
+                <option>Standard 1</option>
+                <option>Standard 2</option>
+                <option>Standard 3</option>
+                <option>Standard 4</option>
+                <option>Standard 5</option>
+            </select>
+            <select class="dropdown">
+                <option>All</option>
+                <option>Section A</option>
+                <option>Section B</option>
+                <option>Section C</option>
+            </select>
+        </div>
+        <button class="mark-attendance-btn" id="mark-attendance-main-btn">
+            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+            </svg>
+            Mark Attendance
+        </button>
+    </div>
+
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Assigned Students</h2>
+            <button class="add-student-btn" id="addStudentBtn">
+                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
+                </svg>
+                Add Student
+            </button>
+        </div>
+
+        <div class="students-grid" id="studentsGrid">
+            <div class="student-card">
+                <div class="student-header">
+                    <div>
+                        <div class="student-id">STU-001</div>
+                        <div class="student-name">Aarav Sharma</div>
+                        <div class="student-info">Standard 3 • Section A</div>
+                        <div class="student-info">Subjects: Math, Science</div>
+                    </div>
+                    <div class="attendance-badge">
+                        <div class="attendance-label">Attendance</div>
+                        <div class="attendance-percentage">92%</div>
+                        <div class="attendance-status status-very-good">Very Good</div>
+                    </div>
+                </div>
+                <div class="student-actions">
+                    <a href="#" class="action-link">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        Update Progress
+                    </a>
+                    <a href="#" class="action-link green">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                        </svg>
+                        Mark Attendance
+                    </a>
+                    <a href="#" class="action-link">
+                        View Details →
+                    </a>
+                </div>
+            </div>
+
+            <div class="student-card">
+                <div class="student-header">
+                    <div>
+                        <div class="student-id">STU-002</div>
+                        <div class="student-name">Priya Patel</div>
+                        <div class="student-info">Standard 2 • Section B</div>
+                        <div class="student-info">Subjects: English</div>
+                    </div>
+                    <div class="attendance-badge">
+                        <div class="attendance-label">Attendance</div>
+                        <div class="attendance-percentage" style="color: #eab308;">88%</div>
+                        <div class="attendance-status status-good">Good</div>
+                    </div>
+                </div>
+                <div class="student-actions">
+                    <a href="#" class="action-link">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        Update Progress
+                    </a>
+                    <a href="#" class="action-link green">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                        </svg>
+                        Mark Attendance
+                    </a>
+                    <a href="#" class="action-link">
+                        View Details →
+                    </a>
+                </div>
+            </div>
+
+            <div class="student-card">
+                <div class="student-header">
+                    <div>
+                        <div class="student-id">STU-003</div>
+                        <div class="student-name">Rahul Kumar</div>
+                        <div class="student-info">Standard 5 • Section A</div>
+                        <div class="student-info">Subjects: Math, English, Science</div>
+                    </div>
+                    <div class="attendance-badge">
+                        <div class="attendance-label">Attendance</div>
+                        <div class="attendance-percentage" style="color: #3b82f6;">95%</div>
+                        <div class="attendance-status status-excellent">Excellent</div>
+                    </div>
+                </div>
+                <div class="student-actions">
+                    <a href="#" class="action-link">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        Update Progress
+                    </a>
+                    <a href="#" class="action-link green">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                        </svg>
+                        Mark Attendance
+                    </a>
+                    <a href="#" class="action-link">
+                        View Details →
+                    </a>
+                </div>
+            </div>
+
+            <div class="student-card">
+                <div class="student-header">
+                    <div>
+                        <div class="student-id">STU-004</div>
+                        <div class="student-name">Sneha Gupta</div>
+                        <div class="student-info">Standard 1 • Section C</div>
+                        <div class="student-info">Subjects: English</div>
+                    </div>
+                    <div class="attendance-badge">
+                        <div class="attendance-label">Attendance</div>
+                        <div class="attendance-percentage" style="color: #ef4444;">81%</div>
+                        <div class="attendance-status status-needs-improvement">Needs Improvement</div>
+                    </div>
+                </div>
+                <div class="student-actions">
+                    <a href="#" class="action-link">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        Update Progress
+                    </a>
+                    <a href="#" class="action-link green">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                        </svg>
+                        Mark Attendance
+                    </a>
+                    <a href="#" class="action-link">
+                        View Details →
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Student Modal -->
+    <div class="modal-overlay" id="studentModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Add New Student</h2>
+                <button class="close-btn" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="addStudentForm">
+                    <div class="form-group">
+                        <label>Student Name <span class="required">*</span></label>
+                        <input type="text" id="studentName" placeholder="Enter student name" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Standard <span class="required">*</span></label>
+                            <select id="standard" required>
+                                <option value="">Select Standard</option>
+                                <option value="Standard 1">Standard 1</option>
+                                <option value="Standard 2">Standard 2</option>
+                                <option value="Standard 3">Standard 3</option>
+                                <option value="Standard 4">Standard 4</option>
+                                <option value="Standard 5">Standard 5</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Age <span class="required">*</span></label>
+                            <input type="number" id="age" placeholder="Enter age" min="5" max="18" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Gender <span class="required">*</span></label>
+                            <select id="gender" required>
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Date of Birth <span class="required">*</span></label>
+                            <input type="date" id="dob" placeholder="dd-mm-yyyy" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Guardian Name <span class="required">*</span></label>
+                        <input type="text" id="guardianName" placeholder="Enter guardian name" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Contact Number <span class="required">*</span></label>
+                            <input type="tel" id="contactNumber" placeholder="+91 9876543210" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="email" placeholder="email@example.com">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Address</label>
+                        <textarea id="address" placeholder="Enter complete address"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Section <span class="required">*</span></label>
+                        <select id="section" required>
+                            <option value="">Select Section</option>
+                            <option value="Section A">Section A</option>
+                            <option value="Section B">Section B</option>
+                            <option value="Section C">Section C</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Subjects <span class="required">*</span></label>
+                        <input type="text" id="subjects" placeholder="e.g., Math, Science, English" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-cancel" onclick="closeModal()">Cancel</button>
+                <button type="submit" form="addStudentForm" class="btn btn-save">Add Student</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+        
+    const API_BASE = '/api';
+    
+    function showLoader() {
+        if (!document.getElementById('globalLoader')) {
+            const loader = document.createElement('div');
+            loader.id = 'globalLoader';
+            loader.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:9999;';
+            loader.innerHTML = '<div style="background:white;padding:30px;border-radius:12px;">Loading...</div>';
+            document.body.appendChild(loader);
+        }
+        document.getElementById('globalLoader').style.display = 'flex';
+    }
+
+    function hideLoader() {
+        const loader = document.getElementById('globalLoader');
+        if (loader) loader.style.display = 'none';
+    }
+
+    async function loadMyStudents() {
+        showLoader();
+        try {
+            const response = await fetch(`${API_BASE}/teachers/my-students`, {
+                credentials: 'include'
+            });
+            
+            if (!response.ok) throw new Error('Failed to load students');
+            
+            const students = await response.json();
+            renderStudentCards(students);
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Failed to load students');
+        } finally {
+            hideLoader();
+        }
+    }
+
+    function renderStudentCards(students) {
+        const grid = document.getElementById('studentsGrid');
+        
+        if (!students || students.length === 0) {
+            grid.innerHTML = '<p style="text-align:center;padding:40px;">No students assigned yet</p>';
+            return;
+        }
+        
+        grid.innerHTML = students.map(student => `
+            <div class="student-card">
+                <div class="student-header">
+                    <div>
+                        <div class="student-id">${student.id}</div>
+                        <div class="student-name">${student.name}</div>
+                        <div class="student-info">${student.standard} • ${student.section}</div>
+                        <div class="student-info">Subjects: ${student.subjects.join(', ')}</div>
+                    </div>
+                    <div class="attendance-badge">
+                        <div class="attendance-label">Attendance</div>
+                        <div class="attendance-percentage" style="color: ${getAttendanceColor(student.attendance)}">${student.attendance}%</div>
+                        <div class="attendance-status ${getAttendanceStatus(student.attendance)}">${getAttendanceLabel(student.attendance)}</div>
+                    </div>
+                </div>
+                <div class="student-actions">
+                    <a href="#" class="action-link" onclick="updateProgress('${student.id}'); return false;">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        Update Progress
+                    </a>
+                    <a href="#" class="action-link green" onclick="markAttendance('${student.id}'); return false;">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                        </svg>
+                        Mark Attendance
+                    </a>
+                    <a href="#" class="action-link" onclick="viewStudentDetails('${student.id}'); return false;">
+                        View Details →
+                    </a>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function getAttendanceColor(percentage) {
+        if (percentage >= 95) return '#3b82f6';
+        if (percentage >= 90) return '#059669';
+        if (percentage >= 85) return '#eab308';
+        return '#ef4444';
+    }
+
+    function getAttendanceStatus(percentage) {
+        if (percentage >= 95) return 'status-excellent';
+        if (percentage >= 90) return 'status-very-good';
+        if (percentage >= 85) return 'status-good';
+        return 'status-needs-improvement';
+    }
+
+    function getAttendanceLabel(percentage) {
+        if (percentage >= 95) return 'Excellent';
+        if (percentage >= 90) return 'Very Good';
+        if (percentage >= 85) return 'Good';
+        return 'Needs Improvement';
+    }
+
+    function updateProgress(studentId) {
+        window.location.href = `teacherprogresstrackstud.html?student=${studentId}`;
+    }
+
+    function markAttendance(studentId) {
+        window.location.href = `teacherAttendencemanagement.html?student=${studentId}`;
+    }
+
+    function viewStudentDetails(studentId) {
+        window.location.href = `teacherprogresstrackstud.html?student=${studentId}`;
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', loadMyStudents);
+
+    // Keep existing code below (add student form submission)...
+        let studentCounter = 5;
+
+        // Search functionality
+        document.querySelector('.search-input').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const studentCards = document.querySelectorAll('.student-card');
+            
+            studentCards.forEach(card => {
+                const studentName = card.querySelector('.student-name').textContent.toLowerCase();
+                const studentId = card.querySelector('.student-id').textContent.toLowerCase();
+                
+                if (studentName.includes(searchTerm) || studentId.includes(searchTerm)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+
+        // Open modal
+        document.getElementById('addStudentBtn').addEventListener('click', function() {
+            document.getElementById('studentModal').classList.add('show');
+        });
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('studentModal').classList.remove('show');
+            document.getElementById('addStudentForm').reset();
+        }
+
+        // Close modal on outside click
+        document.getElementById('studentModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Handle form submission
+       document.getElementById('addStudentForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = {
+        name: document.getElementById('studentName').value.trim(),
+        standard: document.getElementById('standard').value,
+        age: parseInt(document.getElementById('age').value),
+        gender: document.getElementById('gender').value,
+        dob: document.getElementById('dob').value,
+        guardianName: document.getElementById('guardianName').value.trim(),
+        contactNumber: document.getElementById('contactNumber').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        address: document.getElementById('address').value.trim(),
+        section: document.getElementById('section').value,
+        subjects: document.getElementById('subjects').value.split(',').map(s => s.trim())
+    };
+
+    showLoader();
+    try {
+        const response = await fetch(`${API_BASE}/teachers/students`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(formData)
+        });
+
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.message || 'Failed to add student');
+        }
+
+        alert('Student added successfully!');
+        closeModal();
+        await loadMyStudents();
+        
+    } catch (error) {
+        console.error('Error:', error);
+        alert(error.message || 'Failed to add student');
+    } finally {
+        hideLoader();
+    }
+});
+
+        // Mark Attendance actions
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.action-link.green')) {
+                e.preventDefault();
+                const studentName = e.target.closest('.student-card').querySelector('.student-name').textContent;
+                alert(`Mark attendance for ${studentName}`);
+            }
+        });
+
+        // Update Progress actions
+        document.addEventListener('click', function(e) {
+            const link = e.target.closest('.action-link');
+            if (link && link.textContent.includes('Update Progress')) {
+                e.preventDefault();
+                const studentName = link.closest('.student-card').querySelector('.student-name').textContent;
+                alert(`Update progress for ${studentName}`);
+            }
+        });
+
+        // Mark Attendance Main Button — navigate to attendance page
+document.getElementById("mark-attendance-main-btn").addEventListener("click", function () {
+    window.location.href = "teacherAttendencemanagement.html";
+});
+
+    </script>
+</body>
+</html>

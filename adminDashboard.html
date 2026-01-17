@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saksham - Admin Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+
+        header {
+            background: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .logout-btn {
+            padding: 10px 20px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .logout-btn:hover {
+            background: #dc2626;
+        }
+
+        nav {
+            background: white;
+            padding: 0 40px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 20px 0;
+            text-decoration: none;
+            color: #666;
+            font-size: 15px;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #5b4cdb;
+        }
+
+        .nav-links a.active {
+            color: #5b4cdb;
+            border-bottom: 3px solid #5b4cdb;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px 40px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: white;
+        }
+
+        .stat-icon.blue { background: #5b82f6; }
+        .stat-icon.green { background: #22c55e; }
+        .stat-icon.purple { background: #a855f7; }
+        .stat-icon.orange { background: #f97316; }
+
+        .stat-info h3 {
+            font-size: 14px;
+            color: #666;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .stat-info .number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .card h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 16px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            color: white;
+            transition: all 0.2s;
+            margin-bottom: 12px;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .action-btn.purple { background: #5b4cdb; }
+        .action-btn.green { background: #22c55e; }
+        .action-btn.violet { background: #a855f7; }
+        .action-btn.orange { background: #f97316; }
+
+        .status-list {
+            list-style: none;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .status-item:last-child {
+            border-bottom: none;
+        }
+
+        .status-label {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .status-value {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .status-value.online { color: #22c55e; }
+        .status-value.active { color: #3b82f6; }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+        }
+
+        @media (max-width: 1024px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <span>🎓</span>
+            <span>Saksham - Admin</span>
+        </div>
+        <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+    </header>
+
+    <nav>
+        <ul class="nav-links">
+            <li><a href="adminDashboard.html" class="active">🏠 Dashboard</a></li>
+            <li><a href="adminTeacher.html">👥 Teachers</a></li>
+            <li><a href="adminstudent.html">👨‍🎓 Students</a></li>
+            <li><a href="adminStudAllocation.html">📋 Allocation</a></li>
+            <li><a href="adminClassManagement.html">📅 Classes</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon blue">👥</div>
+                <div class="stat-info">
+                    <h3>Total Students</h3>
+                    <div class="number" id="totalStudents">
+                        <span class="loading">Loading...</span>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green">🎓</div>
+                <div class="stat-info">
+                    <h3>Active Teachers</h3>
+                    <div class="number" id="totalTeachers">
+                        <span class="loading">Loading...</span>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon purple">📅</div>
+                <div class="stat-info">
+                    <h3>Total Classes</h3>
+                    <div class="number" id="totalClasses">
+                        <span class="loading">Loading...</span>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon orange">📋</div>
+                <div class="stat-info">
+                    <h3>Allocations</h3>
+                    <div class="number" id="totalAllocations">
+                        <span class="loading">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-grid">
+            <div class="card">
+                <h2>Quick Actions</h2>
+                <button class="action-btn purple" onclick="window.location.href='adminTeacher.html'">
+                    👥 Review Teacher Applications
+                </button>
+                <button class="action-btn green" onclick="window.location.href='adminstudent.html'">
+                    ➕ Add New Student
+                </button>
+                <button class="action-btn violet" onclick="window.location.href='adminStudAllocation.html'">
+                    📋 Assign Teachers to Students
+                </button>
+                <button class="action-btn orange" onclick="window.location.href='adminprogressReport.html'">
+                    📊 View Progress Reports
+                </button>
+            </div>
+
+            <div class="card">
+                <h2>System Status</h2>
+                <ul class="status-list">
+                    <li class="status-item">
+                        <span class="status-label">Database</span>
+                        <span class="status-value online" id="dbStatus">● Checking...</span>
+                    </li>
+                    <li class="status-item">
+                        <span class="status-label">Teachers Portal</span>
+                        <span class="status-value active">● Active</span>
+                    </li>
+                    <li class="status-item">
+                        <span class="status-label">Admin Portal</span>
+                        <span class="status-value online">● Online</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  loadDashboard();
+});
+
+async function loadDashboard() {
+  // Change this if your API is on another host/port
+  const BASE = window.APP_API_BASE || 'http://localhost:3000';
+  const url = `${BASE}/api/stats/dashboard/summary`;
+
+  function safeSet(id, value) {
+    const el = document.getElementById(id);
+    if (!el) {
+      console.warn(`Missing element #${id}; cannot set value`, value);
+      return;
+    }
+    // if the element contains child span.loading, replace whole content
+    el.textContent = value;
+  }
+
+  // show temporary loading text
+  safeSet('totalStudents', 'Loading...');
+  safeSet('totalTeachers', 'Loading...');
+  safeSet('totalClasses', 'Loading...');
+  safeSet('totalAllocations', 'Loading...');
+  const dbStatusEl = document.getElementById('dbStatus');
+  if (dbStatusEl) dbStatusEl.textContent = '● Checking...';
+
+  try {
+    const resp = await fetch(url, { credentials: 'include' });
+    if (!resp.ok) {
+      throw new Error(`Network response not ok: ${resp.status} ${resp.statusText}`);
+    }
+
+    const json = await resp.json();
+
+    // support a couple of response shapes
+    const data = json && typeof json === 'object' ? json : {};
+
+    const students = data.students ?? data.count ?? data.total ?? 0;
+    const teachers = data.teachers ?? 0;
+    const classesCount = data.classes ?? 0;
+    const allocations = data.allocations ?? 0;
+
+    safeSet('totalStudents', students);
+    safeSet('totalTeachers', teachers);
+    safeSet('totalClasses', classesCount);
+    safeSet('totalAllocations', allocations);
+
+    // update DB status
+    if (dbStatusEl) {
+      dbStatusEl.textContent = '● Online';
+      dbStatusEl.classList.remove('offline');
+      dbStatusEl.classList.add('online');
+    }
+  } catch (err) {
+    console.error('Dashboard load failed', err);
+    safeSet('totalStudents', '—');
+    safeSet('totalTeachers', '—');
+    safeSet('totalClasses', '—');
+    safeSet('totalAllocations', '—');
+    if (dbStatusEl) {
+      dbStatusEl.textContent = '● Offline';
+      dbStatusEl.classList.remove('online');
+      dbStatusEl.classList.add('offline');
+    }
+    // optional: show user-visible message if you have a placeholder
+    const errContainer = document.getElementById('dashboard-error');
+    if (errContainer) errContainer.textContent = 'Failed to load dashboard. Check server/API.';
+  }
+}
+</script>
+
+</body>
+</html>

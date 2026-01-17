@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+            padding: 30px;
+        }
+
+        /* Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-icon {
+            font-size: 32px;
+            color: #5b4cdb;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #000;
+        }
+
+        .back-link {
+            color: #5b4cdb;
+            text-decoration: none;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s;
+        }
+
+        .back-link:hover {
+            gap: 10px;
+        }
+
+        /* Search and Filter Bar */
+        .search-filter-section {
+            background: white;
+            padding: 25px 30px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .search-container {
+            flex: 1;
+            position: relative;
+        }
+
+        .search-container input {
+            width: 100%;
+            padding: 12px 20px 12px 45px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .search-container input:focus {
+            border-color: #5b4cdb;
+            box-shadow: 0 0 0 3px rgba(91, 76, 219, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+            font-size: 16px;
+        }
+
+        .filter-select {
+            padding: 12px 20px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            background: white;
+            cursor: pointer;
+            min-width: 180px;
+            transition: all 0.3s;
+        }
+
+        .filter-select:focus {
+            border-color: #5b4cdb;
+            box-shadow: 0 0 0 3px rgba(91, 76, 219, 0.1);
+        }
+
+        /* Section Title */
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #000;
+            margin-bottom: 20px;
+        }
+
+        /* Table Container */
+        .table-wrapper {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-bottom: 40px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table thead {
+            background: #f9fafb;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .data-table th {
+            padding: 18px 20px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .data-table tbody tr {
+            border-bottom: 1px solid #f3f4f6;
+            transition: all 0.2s;
+        }
+
+        .data-table tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        .data-table tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        .data-table td {
+            padding: 20px;
+            font-size: 14px;
+            color: #1f2937;
+        }
+
+        /* Teacher Info Column */
+        .teacher-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .teacher-name {
+            font-weight: 600;
+            color: #000;
+            font-size: 15px;
+        }
+
+        .teacher-email {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        /* Subject Tags */
+        .subject-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .subject-tag {
+            padding: 5px 12px;
+            background: #dbeafe;
+            color: #1e40af;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-badge.pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-badge.approved {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background: #f3f4f6;
+            transform: scale(1.2);
+        }
+
+        .action-btn.view {
+            color: #3b82f6;
+        }
+
+        .action-btn.approve {
+            color: #22c55e;
+        }
+
+        .action-btn.reject {
+            color: #ef4444;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            animation: fadeIn 0.3s;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-container {
+            background: white;
+            border-radius: 16px;
+            max-width: 700px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 24px 30px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #000;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            color: #6b7280;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .close-btn:hover {
+            background: #f3f4f6;
+            color: #000;
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .detail-section {
+            margin-bottom: 30px;
+        }
+
+        .detail-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .detail-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .detail-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-value {
+            font-size: 15px;
+            color: #1f2937;
+            font-weight: 500;
+        }
+
+        .detail-badges {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .grade-badge {
+            padding: 6px 14px;
+            background: #e9d5ff;
+            color: #6b21a8;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .day-badge {
+            padding: 6px 14px;
+            background: #d1fae5;
+            color: #065f46;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .time-badge {
+            padding: 6px 14px;
+            background: #fef3c7;
+            color: #92400e;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .modal-footer {
+            padding: 20px 30px;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .modal-btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .modal-btn.reject-btn {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .modal-btn.reject-btn:hover {
+            background: #fecaca;
+            transform: translateY(-2px);
+        }
+
+        .modal-btn.approve-btn {
+            background: #22c55e;
+            color: white;
+        }
+
+        .modal-btn.approve-btn:hover {
+            background: #16a34a;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+
+            .search-filter-section {
+                flex-direction: column;
+            }
+
+            .filter-select {
+                width: 100%;
+            }
+
+            .table-wrapper {
+                overflow-x: auto;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .detail-row {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-container {
+                margin: 0;
+                max-height: 100vh;
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="header-left">
+            <span class="header-icon">🎓</span>
+            <h1 class="page-title">Teacher Management</h1>
+        </div>
+        <a href="adminDashboard.html" class="back-link">
+            <span>←</span>
+            <span>Back to Dashboard</span>
+        </a>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="search-filter-section">
+        <div class="search-container">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchInput" placeholder="Search teachers by name or email..." onkeyup="searchTeachers()">
+        </div>
+        <select class="filter-select" id="statusFilter" onchange="filterByStatus()">
+            <option value="">All Applications</option>
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+        </select>
+    </div>
+
+    <!-- Teacher Applications Section -->
+    <h2 class="section-title">Teacher Applications</h2>
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>TEACHER</th>
+                    <th>QUALIFICATION</th>
+                    <th>SUBJECTS</th>
+                    <th>EXPERIENCE</th>
+                    <th>STATUS</th>
+                    <th>ACTIONS</th>
+                </tr>
+            </thead>
+            <tbody id="applicationsTableBody">
+                <tr data-status="pending">
+                    <td>
+                        <div class="teacher-info">
+                            <span class="teacher-name">Priya Sharma</span>
+                            <span class="teacher-email">priya.sharma@email.com</span>
+                        </div>
+                    </td>
+                    <td>M.Ed in Mathematics</td>
+                    <td>
+                        <div class="subject-tags">
+                            <span class="subject-tag">Mathematics</span>
+                            <span class="subject-tag">Science</span>
+                        </div>
+                    </td>
+                    <td>5 years</td>
+                    <td><span class="status-badge pending">pending</span></td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn view" title="View Details" onclick="showTeacherDetails('Priya Sharma', 'priya.sharma@email.com', '+91 98765 43210', '5 years', 'M.Ed in Mathematics', ['Mathematics', 'Science'], ['Standard 3', 'Standard 4', 'Standard 5'], ['Monday', 'Tuesday', 'Wednesday', 'Friday'], ['9:00 AM - 12:00 PM', '2:00 PM - 5:00 PM'], 'pending')">👁️</button>
+                            <button class="action-btn approve" title="Approve" onclick="approveApplication('Priya Sharma')">✓</button>
+                            <button class="action-btn reject" title="Reject" onclick="rejectApplication('Priya Sharma')">✗</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr data-status="approved">
+                    <td>
+                        <div class="teacher-info">
+                            <span class="teacher-name">Rajesh Kumar</span>
+                            <span class="teacher-email">rajesh.kumar@email.com</span>
+                        </div>
+                    </td>
+                    <td>B.Ed in English Literature</td>
+                    <td>
+                        <div class="subject-tags">
+                            <span class="subject-tag">English</span>
+                            <span class="subject-tag">Hindi</span>
+                        </div>
+                    </td>
+                    <td>3 years</td>
+                    <td><span class="status-badge approved">approved</span></td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn view" title="View Details" onclick="showTeacherDetails('Rajesh Kumar', 'rajesh.kumar@email.com', '+91 98765 43211', '3 years', 'B.Ed in English Literature', ['English', 'Hindi'], ['Standard 1', 'Standard 2'], ['Monday', 'Wednesday', 'Friday'], ['9:00 AM - 1:00 PM'], 'approved')">👁️</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr data-status="pending">
+                    <td>
+                        <div class="teacher-info">
+                            <span class="teacher-name">Meera Patel</span>
+                            <span class="teacher-email">meera.patel@email.com</span>
+                        </div>
+                    </td>
+                    <td>M.Sc in Physics, B.Ed</td>
+                    <td>
+                        <div class="subject-tags">
+                            <span class="subject-tag">Science</span>
+                            <span class="subject-tag">Mathematics</span>
+                        </div>
+                    </td>
+                    <td>7 years</td>
+                    <td><span class="status-badge pending">pending</span></td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn view" title="View Details" onclick="showTeacherDetails('Meera Patel', 'meera.patel@email.com', '+91 98765 43212', '7 years', 'M.Sc in Physics, B.Ed', ['Science', 'Mathematics'], ['Standard 2', 'Standard 3', 'Standard 4', 'Standard 5'], ['Tuesday', 'Thursday', 'Friday'], ['10:00 AM - 2:00 PM', '3:00 PM - 6:00 PM'], 'pending')">👁️</button>
+                            <button class="action-btn approve" title="Approve" onclick="approveApplication('Meera Patel')">✓</button>
+                            <button class="action-btn reject" title="Reject" onclick="rejectApplication('Meera Patel')">✗</button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Active Teachers Section -->
+    <h2 class="section-title">Active Teachers</h2>
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>TEACHER</th>
+                    <th>SUBJECTS</th>
+                    <th>GRADES</th>
+                    <th>STUDENTS</th>
+                    <th>JOIN DATE</th>
+                    <th>STATUS</th>
+                </tr>
+            </thead>
+            <tbody id="activeTeachersBody">
+                <tr>
+                    <td>
+                        <div class="teacher-info">
+                            <span class="teacher-name">Anjali Desai</span>
+                            <span class="teacher-email">anjali.desai@email.com</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="subject-tags">
+                            <span class="subject-tag">Mathematics</span>
+                            <span class="subject-tag">Science</span>
+                        </div>
+                    </td>
+                    <td>LKG, UKG, Std 1</td>
+                    <td>45</td>
+                    <td>Jan 15, 2024</td>
+                    <td><span class="status-badge approved">Active</span></td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="teacher-info">
+                            <span class="teacher-name">Vikram Singh</span>
+                            <span class="teacher-email">vikram.singh@email.com</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="subject-tags">
+                            <span class="subject-tag">English</span>
+                            <span class="subject-tag">Hindi</span>
+                        </div>
+                    </td>
+                    <td>Std 2, Std 3, Std 4</td>
+                    <td>52</td>
+                    <td>Feb 20, 2024</td>
+                    <td><span class="status-badge approved">Active</span></td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="teacher-info">
+                            <span class="teacher-name">Kavita Reddy</span>
+                            <span class="teacher-email">kavita.reddy@email.com</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="subject-tags">
+                            <span class="subject-tag">Social Studies</span>
+                            <span class="subject-tag">EVS</span>
+                        </div>
+                    </td>
+                    <td>Nursery, LKG, UKG</td>
+                    <td>38</td>
+                    <td>Mar 10, 2024</td>
+                    <td><span class="status-badge approved">Active</span></td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="teacher-info">
+                            <span class="teacher-name">Amit Joshi</span>
+                            <span class="teacher-email">amit.joshi@email.com</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="subject-tags">
+                            <span class="subject-tag">Physical Education</span>
+                            <span class="subject-tag">Art</span>
+                        </div>
+                    </td>
+                    <td>All Grades</td>
+                    <td>120</td>
+                    <td>Jan 5, 2024</td>
+                    <td><span class="status-badge approved">Active</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="teacherModal" onclick="closeModal(event)">
+        <div class="modal-container" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2 class="modal-title">Teacher Application Details</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="detail-section">
+                    <div class="detail-row">
+                        <div class="detail-item">
+                            <span class="detail-label">Name</span>
+                            <span class="detail-value" id="modalName">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Email</span>
+                            <span class="detail-value" id="modalEmail">-</span>
+                        </div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-item">
+                            <span class="detail-label">Phone</span>
+                            <span class="detail-value" id="modalPhone">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Experience</span>
+                            <span class="detail-value" id="modalExperience">-</span>
+                        </div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-item" style="grid-column: 1 / -1;">
+                            <span class="detail-label">Qualification</span>
+                            <span class="detail-value" id="modalQualification">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="detail-item">
+                        <span class="detail-label">Preferred Subjects</span>
+                        <div class="detail-badges" id="modalSubjects"></div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="detail-item">
+                        <span class="detail-label">Preferred Grades</span>
+                        <div class="detail-badges" id="modalGrades"></div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="detail-item">
+                        <span class="detail-label">Available Days</span>
+                        <div class="detail-badges" id="modalDays"></div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="detail-item">
+                        <span class="detail-label">Time Slots</span>
+                        <div class="detail-badges" id="modalTimeSlots"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" id="modalFooter">
+                <button class="modal-btn reject-btn" onclick="rejectFromModal()">Reject</button>
+                <button class="modal-btn approve-btn" onclick="approveFromModal()">Approve</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+         // ========== API CONFIGURATION ==========
+    const API_BASE = '/api';
+    
+    // ========== LOADER ==========
+    function showLoader() {
+        if (!document.getElementById('globalLoader')) {
+            const loader = document.createElement('div');
+            loader.id = 'globalLoader';
+            loader.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:9999;';
+            loader.innerHTML = '<div style="background:white;padding:30px;border-radius:12px;">Loading...</div>';
+            document.body.appendChild(loader);
+        }
+        document.getElementById('globalLoader').style.display = 'flex';
+    }
+
+    function hideLoader() {
+        const loader = document.getElementById('globalLoader');
+        if (loader) loader.style.display = 'none';
+    }
+
+    // ========== LOAD TEACHERS ==========
+    async function loadTeachers() {
+        showLoader();
+        try {
+            const response = await fetch(`${API_BASE}/teachers`, {
+                credentials: 'include'
+            });
+            
+            if (!response.ok) {
+                if (response.status === 401) {
+                    window.location.href = 'adminTeacherlogin.html';
+                    return;
+                }
+                throw new Error('Failed to load teachers');
+            }
+            
+            const teachers = await response.json();
+            renderTeachers(teachers);
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Failed to load teachers');
+        } finally {
+            hideLoader();
+        }
+    }
+
+    function renderTeachers(teachers) {
+        const tbody = document.getElementById('applicationsTableBody');
+        
+        if (!teachers || teachers.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px;">No teachers found</td></tr>';
+            return;
+        }
+        
+        tbody.innerHTML = teachers.map(teacher => `
+            <tr data-status="${teacher.status}">
+                <td>
+                    <div class="teacher-info">
+                        <span class="teacher-name">${teacher.name}</span>
+                        <span class="teacher-email">${teacher.email}</span>
+                    </div>
+                </td>
+                <td>${teacher.qualification}</td>
+                <td>
+                    <div class="subject-tags">
+                        ${teacher.subjects.map(s => `<span class="subject-tag">${s}</span>`).join('')}
+                    </div>
+                </td>
+                <td>${teacher.experience}</td>
+                <td><span class="status-badge ${teacher.status}">${teacher.status}</span></td>
+                <td>
+                    <div class="action-buttons">
+                        <button class="action-btn view" title="View Details" onclick='viewTeacherDetails("${teacher.id}")'>👁️</button>
+                        ${teacher.status === 'pending' ? `
+                            <button class="action-btn approve" title="Approve" onclick='approveTeacher("${teacher.id}")'>✓</button>
+                            <button class="action-btn reject" title="Reject" onclick='rejectTeacher("${teacher.id}")'>✗</button>
+                        ` : ''}
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    // ========== INITIALIZE ==========
+    document.addEventListener('DOMContentLoaded', loadTeachers);
+
+    // ========== KEEP EXISTING CODE BELOW ==========
+        
+        let currentTeacherName = '';
+
+        // Show Teacher Details Modal
+        async function viewTeacherDetails(teacherId) {
+    showLoader();
+    try {
+        const response = await fetch(`${API_BASE}/teachers/${teacherId}`, {
+            credentials: 'include'
+        });
+        
+        if (!response.ok) throw new Error('Failed to load teacher details');
+        
+        const teacher = await response.json();
+        currentTeacherName = teacher.name;
+        currentTeacherId = teacherId;
+        
+        // Populate modal
+        document.getElementById('modalName').textContent = teacher.name;
+        document.getElementById('modalEmail').textContent = teacher.email;
+        document.getElementById('modalPhone').textContent = teacher.phone;
+        document.getElementById('modalExperience').textContent = teacher.experience;
+        document.getElementById('modalQualification').textContent = teacher.qualification;
+
+        // Subjects
+        const subjectsContainer = document.getElementById('modalSubjects');
+        subjectsContainer.innerHTML = teacher.subjects.map(subject => 
+            `<span class="subject-tag">${subject}</span>`
+        ).join('');
+
+        // Grades
+        const gradesContainer = document.getElementById('modalGrades');
+        gradesContainer.innerHTML = teacher.grades.map(grade => 
+            `<span class="grade-badge">${grade}</span>`
+        ).join('');
+
+        // Days
+        const daysContainer = document.getElementById('modalDays');
+        daysContainer.innerHTML = teacher.days.map(day => 
+            `<span class="day-badge">${day}</span>`
+        ).join('');
+
+        // Time Slots
+        const timeSlotsContainer = document.getElementById('modalTimeSlots');
+        timeSlotsContainer.innerHTML = teacher.timeSlots.map(slot => 
+            `<span class="time-badge">${slot}</span>`
+        ).join('');
+
+        // Show/hide footer based on status
+        const footer = document.getElementById('modalFooter');
+        footer.style.display = teacher.status === 'approved' ? 'none' : 'flex';
+
+        document.getElementById('teacherModal').classList.add('active');
+        
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Failed to load teacher details');
+    } finally {
+        hideLoader();
+    }
+}
+
+        // Close Modal
+        function closeModal(event) {
+            if (!event || event.target.id === 'teacherModal') {
+                document.getElementById('teacherModal').classList.remove('active');
+            }
+        }
+
+        // Approve from Modal
+        function approveFromModal() {
+            approveApplication(currentTeacherName);
+            closeModal();
+        }
+
+        // Reject from Modal
+        function rejectFromModal() {
+            rejectApplication(currentTeacherName);
+            closeModal();
+        }
+
+        // Search Teachers
+        function searchTeachers() {
+            const input = document.getElementById('searchInput');
+            const filter = input.value.toUpperCase();
+            const tables = document.querySelectorAll('.data-table tbody');
+
+            tables.forEach(tbody => {
+                const rows = tbody.getElementsByTagName('tr');
+                for (let i = 0; i < rows.length; i++) {
+                    const teacherInfo = rows[i].querySelector('.teacher-info');
+                    if (teacherInfo) {
+                        const textValue = teacherInfo.textContent || teacherInfo.innerText;
+                        if (textValue.toUpperCase().indexOf(filter) > -1) {
+                            rows[i].style.display = '';
+                        } else {
+                            rows[i].style.display = 'none';
+                        }
+                    }
+                }
+            });
+        }
+
+        // Filter by Status
+        function filterByStatus() {
+            const select = document.getElementById('statusFilter');
+            const filter = select.value.toLowerCase();
+            const tbody = document.getElementById('applicationsTableBody');
+            const rows = tbody.getElementsByTagName('tr');
+
+            for (let i = 0; i < rows.length; i++) {
+                const status = rows[i].getAttribute('data-status');
+                if (filter === '' || status === filter) {
+                    rows[i].style.display = '';
+                } else {
+                    rows[i].style.display = 'none';
+                }
+            }
+        }
+
+        // Approve Application
+        let currentTeacherId = null;
+
+async function approveTeacher(teacherId) {
+    if (!confirm('Approve this teacher application?')) return;
+    
+    showLoader();
+    try {
+        const response = await fetch(`${API_BASE}/teachers/${teacherId}/approve`, {
+            method: 'POST',
+            credentials: 'include'
+        });
+        
+        if (!response.ok) throw new Error('Failed to approve teacher');
+        
+        alert('Teacher approved successfully!');
+        await loadTeachers();
+        closeModal();
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Failed to approve teacher');
+    } finally {
+        hideLoader();
+    }
+}
+
+async function rejectTeacher(teacherId) {
+    if (!confirm('Reject this teacher application? This action cannot be undone.')) return;
+    
+    showLoader();
+    try {
+        const response = await fetch(`${API_BASE}/teachers/${teacherId}/reject`, {
+            method: 'POST',
+            credentials: 'include'
+        });
+        
+        if (!response.ok) throw new Error('Failed to reject teacher');
+        
+        alert('Teacher application rejected');
+        await loadTeachers();
+        closeModal();
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Failed to reject teacher');
+    } finally {
+        hideLoader();
+    }
+}
+
+function approveFromModal() {
+    approveTeacher(currentTeacherId);
+}
+
+function rejectFromModal() {
+    rejectTeacher(currentTeacherId);
+}
+
+        // Reject Application
+        function rejectApplication(name) {
+            if (confirm(`Reject application from ${name}?`)) {
+                alert(`${name}'s application has been rejected.`);
+                // Here you would update the status in the database
+            }
+        }
+
+        // Close modal on Escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
